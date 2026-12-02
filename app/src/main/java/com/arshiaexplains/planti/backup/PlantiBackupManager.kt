@@ -21,7 +21,8 @@ data class BackupSettingsPayload(
     val themeMode: AppThemeMode,
     val defaultPriority: TaskPriority,
     val autoLockTimeoutMinutes: Int,
-    val remindersGloballyEnabled: Boolean
+    val remindersGloballyEnabled: Boolean,
+    val reducedGlassEffects: Boolean = false
 )
 
 data class PlantiBackupPayload(
@@ -50,6 +51,7 @@ object PlantiBackupManager {
 
     const val CURRENT_FORMAT_VERSION = 1
     const val EXPECTED_APP_ID = "com.arshiaexplains.planti"
+    const val MAX_BACKUP_CHARS = 10 * 1024 * 1024
 
     fun serializeToJson(
         categories: List<CategoryEntity>,
@@ -71,6 +73,7 @@ object PlantiBackupManager {
                     put("defaultPriority", settings.defaultPriority.name)
                     put("autoLockTimeoutMinutes", settings.autoLockTimeoutMinutes)
                     put("remindersGloballyEnabled", settings.remindersGloballyEnabled)
+                    put("reducedGlassEffects", settings.reducedGlassEffects)
                 }
             )
 
@@ -126,6 +129,9 @@ object PlantiBackupManager {
         if (rawJson.isBlank()) {
             return BackupParseResult.Error(BackupErrorReason.EMPTY_FILE)
         }
+        if (rawJson.length > MAX_BACKUP_CHARS) {
+            return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Backup file exceeds size limit")
+        }
 
         val root = try {
             JSONObject(rawJson)
@@ -138,7 +144,7 @@ object PlantiBackupManager {
             return BackupParseResult.Error(BackupErrorReason.WRONG_APPLICATION, appId)
         }
 
-        val version = root.optInt("formatVersion", -1)
+        val version = root.optStrictInt("formatVersion") ?: -1
         if (version < 1 || version > CURRENT_FORMAT_VERSION) {
             return BackupParseResult.Error(BackupErrorReason.UNSUPPORTED_VERSION, version.toString())
         }
@@ -153,15 +159,17 @@ object PlantiBackupManager {
             ?: return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Invalid tasks array")
 
         val categories = mutableListOf<CategoryEntity>()
+        val seenCategoryIds = HashSet<Long>()
         for (i in 0 until categoriesJson.length()) {
             val obj = categoriesJson.optJSONObject(i)
                 ?: return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Invalid category at $i")
-            val id = obj.optLong("id", -1L)
-            if (id <= 0L) {
-                return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Invalid category id at $i")
+            val id = obj.optStrictLong("id")
+                ?: return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Invalid category id at $i")
+            if (id <= 0L || !seenCategoryIds.add(id)) {
+                return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Duplicate or non-positive category id at $i")
             }
             val nameKey = if (obj.isNull("nameKey")) null else obj.optString("nameKey").takeIf { it.isNotBlank() }
-            val customName = obj.optString("customName", "")
+            val customName = obj.optString("customName", "").trim()
             if (nameKey == null && customName.isBlank()) {
                 return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Empty category name at $i")
             }
@@ -186,11 +194,10 @@ object PlantiBackupManager {
             if (title.isEmpty()) {
                 return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Empty task title at $i")
             }
-            if (!obj.has("startEpochDay") || !obj.has("dueEpochDay")) {
-                return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Missing task dates at $i")
-            }
-            val startDay = obj.optLong("startEpochDay")
-            val dueDay = obj.optLong("dueEpochDay")
+            val startDay = obj.optStrictLong("startEpochDay")
+                ?: return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Invalid startEpochDay at $i")
+            val dueDay = obj.optStrictLong("dueEpochDay")
+                ?: return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Invalid dueEpochDay at $i")
             if (dueDay < startDay) {
                 return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Due date precedes start date at $i")
             }
@@ -198,6 +205,9 @@ object PlantiBackupManager {
             val startMinutes = obj.optNullableInt("startTimeMinutes")?.coerceIn(0, 1439)
             val reminderMinutes = obj.optNullableInt("reminderTimeMinutes")?.coerceIn(0, 1439)
             val repeatEnd = obj.optNullableLong("repeatEndEpochDay")
+            if (repeatEnd != null && repeatEnd < dueDay) {
+                return BackupParseResult.Error(BackupErrorReason.INVALID_DATA_SCHEMA, "Repeat end date precedes due date at $i")
+            }
             val customColor = if (obj.isNull("customColorHex")) null else {
                 obj.optString("customColorHex").takeIf { it.isNotBlank() }?.let { sanitizeColorHex(it) }
             }
@@ -206,8 +216,8 @@ object PlantiBackupManager {
                 TaskEntity(
                     id = obj.optLong("id", 0L),
                     title = title,
-                    description = obj.optString("description", ""),
-                    notes = obj.optString("notes", ""),
+                    description = obj.optString("description", "").trim(),
+                    notes = obj.optString("notes", "").trim(),
                     startEpochDay = startDay,
                     dueEpochDay = dueDay,
                     startTimeMinutes = startMinutes,
@@ -235,7 +245,8 @@ object PlantiBackupManager {
                 themeMode = AppThemeMode.fromName(s.optString("themeMode", "SYSTEM")),
                 defaultPriority = TaskPriority.fromNameOrDefault(s.optString("defaultPriority", "MEDIUM")),
                 autoLockTimeoutMinutes = s.optInt("autoLockTimeoutMinutes", 1).coerceIn(0, 60),
-                remindersGloballyEnabled = s.optBoolean("remindersGloballyEnabled", true)
+                remindersGloballyEnabled = s.optBoolean("remindersGloballyEnabled", true),
+                reducedGlassEffects = s.optBoolean("reducedGlassEffects", false)
             )
         }
 
@@ -266,7 +277,20 @@ object PlantiBackupManager {
             val inputStream = context.contentResolver.openInputStream(uri)
                 ?: throw IllegalStateException("Cannot open backup file")
             inputStream.use { stream ->
-                BufferedReader(InputStreamReader(stream, Charsets.UTF_8)).readText()
+                val reader = BufferedReader(InputStreamReader(stream, Charsets.UTF_8))
+                val builder = StringBuilder()
+                val buffer = CharArray(8192)
+                var totalRead = 0
+                while (true) {
+                    val count = reader.read(buffer)
+                    if (count == -1) break
+                    totalRead += count
+                    if (totalRead > MAX_BACKUP_CHARS) {
+                        throw IllegalStateException("Backup file exceeds maximum supported size")
+                    }
+                    builder.append(buffer, 0, count)
+                }
+                builder.toString()
             }
         }
     }
@@ -280,11 +304,33 @@ object PlantiBackupManager {
         }
     }
 
+    private fun JSONObject.optStrictInt(key: String): Int? {
+        if (!has(key) || isNull(key)) return null
+        val raw = opt(key) ?: return null
+        return when (raw) {
+            is Int -> raw
+            is Long -> raw.toInt()
+            is Number -> raw.toInt()
+            else -> null
+        }
+    }
+
+    private fun JSONObject.optStrictLong(key: String): Long? {
+        if (!has(key) || isNull(key)) return null
+        val raw = opt(key) ?: return null
+        return when (raw) {
+            is Long -> raw
+            is Int -> raw.toLong()
+            is Number -> raw.toLong()
+            else -> null
+        }
+    }
+
     private fun JSONObject.optNullableInt(key: String): Int? {
-        return if (!has(key) || isNull(key)) null else optInt(key)
+        return if (!has(key) || isNull(key)) null else optStrictInt(key)
     }
 
     private fun JSONObject.optNullableLong(key: String): Long? {
-        return if (!has(key) || isNull(key)) null else optLong(key)
+        return if (!has(key) || isNull(key)) null else optStrictLong(key)
     }
 }

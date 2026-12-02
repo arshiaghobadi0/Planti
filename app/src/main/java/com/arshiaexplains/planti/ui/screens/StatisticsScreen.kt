@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -115,10 +116,17 @@ fun StatisticsScreen(
             // Daily Completion & Current Streak
             item(key = "daily_and_streak") {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    SectionSurfaceCard(modifier = Modifier.weight(1f), elevated = true) {
+                    SectionSurfaceCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        elevated = true
+                    ) {
                         Text(
                             text = stringResource(R.string.stats_daily_completion),
                             style = MaterialTheme.typography.labelLarge,
@@ -130,7 +138,7 @@ fun StatisticsScreen(
                             style = MaterialTheme.typography.displaySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = "${PlantiCalendarEngine.formatNumber(stats.dailySummary.completedCount, isPersian)} / ${PlantiCalendarEngine.formatNumber(stats.dailySummary.totalCount, isPersian)}",
                             style = MaterialTheme.typography.bodySmall,
@@ -138,7 +146,12 @@ fun StatisticsScreen(
                         )
                     }
 
-                    SectionSurfaceCard(modifier = Modifier.weight(1f), elevated = true) {
+                    SectionSurfaceCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                        elevated = true
+                    ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Rounded.LocalFireDepartment,
@@ -162,7 +175,7 @@ fun StatisticsScreen(
                             style = MaterialTheme.typography.headlineMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = PlantiCalendarEngine.formatShortDate(state.todayEpochDay, isPersian),
                             style = MaterialTheme.typography.bodySmall,
@@ -188,12 +201,17 @@ fun StatisticsScreen(
                     ) {
                         val completedRatio = if (stats.totalTasks == 0) 0f else stats.completedTasks.toFloat() / stats.totalTasks
                         Box(
-                            modifier = Modifier.size(116.dp),
+                            modifier = Modifier
+                                .size(120.dp)
+                                .clip(CircleShape)
+                                .background(glass.surfaceSubtle)
+                                .border(1.dp, glass.glossyBorderBrush(), CircleShape)
+                                .padding(6.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             val pendingColor = MaterialTheme.colorScheme.primary
                             Canvas(modifier = Modifier.fillMaxSize()) {
-                                val stroke = 16.dp.toPx()
+                                val stroke = 15.dp.toPx()
                                 val inset = stroke / 2f
                                 val arcSize = Size(size.width - stroke, size.height - stroke)
                                 drawArc(
@@ -217,7 +235,7 @@ fun StatisticsScreen(
                             }
                             Text(
                                 text = PlantiCalendarEngine.formatPercent(stats.overallCompletionPercent, isPersian),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )

@@ -152,7 +152,7 @@ class PlantiViewModel(
     // region Biometric App Lock Lifecycle
     fun onAppBackgrounded() {
         viewModelScope.launch {
-            val settings = uiState.value.settings
+            val settings = preferences.getSettingsSnapshot()
             if (settings.biometricLockEnabled) {
                 preferences.setLastBackgroundEpochMillis(System.currentTimeMillis())
             }
@@ -231,6 +231,7 @@ class PlantiViewModel(
     fun toggleTaskCompletion(taskId: Long) {
         viewModelScope.launch {
             try {
+                refreshTodayDate()
                 val isPersian = uiState.value.settings.language.isPersian
                 val result = repository.toggleTaskCompletion(
                     taskId = taskId,
@@ -313,6 +314,7 @@ class PlantiViewModel(
         viewModelScope.launch {
             preferences.setLanguage(language)
             reminderScheduler?.rescheduleAllReminders()
+            repository.notifyWidgetsChanged()
         }
     }
 
@@ -443,9 +445,14 @@ class PlantiViewModel(
                 )
                 payload.settings?.let { importedSettings ->
                     if (replaceExisting) {
+                        preferences.setLanguage(importedSettings.language)
+                        preferences.setThemeMode(importedSettings.themeMode)
+                        preferences.setReducedGlassEffects(importedSettings.reducedGlassEffects)
                         preferences.setDefaultPriority(importedSettings.defaultPriority)
                         preferences.setAutoLockTimeoutMinutes(importedSettings.autoLockTimeoutMinutes)
                         preferences.setRemindersGloballyEnabled(importedSettings.remindersGloballyEnabled)
+                        reminderScheduler?.rescheduleAllReminders()
+                        repository.notifyWidgetsChanged()
                     }
                 }
                 _feedbackEvents.tryEmit(UiFeedbackEvent.StringResMessage(R.string.backup_restore_success))

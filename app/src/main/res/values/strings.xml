@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Planti</string>
-    <string name="app_tagline">Calm, offline daily focus</string>
+    <string name="app_tagline">Plan better. Grow daily.</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>

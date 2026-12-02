@@ -191,6 +191,10 @@ fun TaskListCard(
         ),
         label = "taskCheckScale"
     )
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (task.isCompleted) 0.72f else 1f,
+        label = "taskContentAlpha"
+    )
 
     LiquidGlassInteractiveCard(
         onClick = onClick,
@@ -210,20 +214,20 @@ fun TaskListCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 14.dp),
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.Top
         ) {
             // Subtle glass accent indicator strip (no harsh orange glow)
             Box(
                 modifier = Modifier
-                    .padding(top = 8.dp)
+                    .padding(top = 6.dp)
                     .width(4.dp)
-                    .height(40.dp)
+                    .height(36.dp)
                     .clip(CircleShape)
                     .background(accentColor.copy(alpha = if (task.isCompleted) 0.35f else 0.92f))
             )
 
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
             // Accessible 48dp completion toggle button
             Box(
@@ -246,9 +250,9 @@ fun TaskListCard(
                         .border(
                             width = if (task.isCompleted) 1.5.dp else 1.8.dp,
                             color = if (task.isCompleted) {
-                                Color.White.copy(alpha = 0.55f)
+                                Color.White.copy(alpha = 0.65f)
                             } else {
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.85f)
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.88f)
                             },
                             shape = CircleShape
                         ),
@@ -265,9 +269,14 @@ fun TaskListCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(4.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(top = 10.dp, bottom = 2.dp)
+                    .graphicsLayer { alpha = contentAlpha }
+            ) {
                 Text(
                     text = task.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -408,7 +417,7 @@ fun MetaPill(
             .background(containerColor)
             .then(
                 if (borderColor != Color.Transparent) {
-                    Modifier.border(width = 0.75.dp, color = borderColor, shape = shape)
+                    Modifier.border(width = 0.8.dp, color = borderColor, shape = shape)
                 } else {
                     Modifier
                 }
@@ -429,7 +438,8 @@ fun MetaPill(
             text = label,
             style = MaterialTheme.typography.labelSmall,
             color = tint,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

@@ -43,8 +43,11 @@ object BiometricLockHelper {
         title: String,
         subtitle: String,
         onSuccess: () -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
+        onCancelled: () -> Unit = {}
     ) {
+        if (activity.isFinishing || activity.isDestroyed) return
+
         val executor = ContextCompat.getMainExecutor(activity)
         val callback = object : BiometricPrompt.AuthenticationCallback() {
             override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
@@ -54,17 +57,28 @@ object BiometricLockHelper {
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 super.onAuthenticationError(errorCode, errString)
-                onError(errString.toString())
+                val isUserCancel = errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                    errorCode == BiometricPrompt.ERROR_CANCELED ||
+                    errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON
+                if (isUserCancel) {
+                    onCancelled()
+                } else {
+                    onError(errString.toString())
+                }
             }
         }
 
-        val prompt = BiometricPrompt(activity, executor, callback)
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle(title)
-            .setSubtitle(subtitle)
-            .setAllowedAuthenticators(allowedAuthenticators())
-            .build()
+        runCatching {
+            val prompt = BiometricPrompt(activity, executor, callback)
+            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                .setTitle(title)
+                .setSubtitle(subtitle)
+                .setAllowedAuthenticators(allowedAuthenticators())
+                .build()
 
-        prompt.authenticate(promptInfo)
+            prompt.authenticate(promptInfo)
+        }.onFailure { ex ->
+            onError(ex.message.orEmpty())
+        }
     }
 }

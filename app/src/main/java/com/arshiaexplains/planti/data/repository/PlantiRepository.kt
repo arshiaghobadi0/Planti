@@ -75,10 +75,17 @@ class PlantiRepository(
         val categoryExists = categoryDao.getCategoryById(task.categoryId) != null
         val safeCategoryId = if (categoryExists) task.categoryId else CategoryEntity.GENERAL_ID
 
+        val safeDueEpochDay = task.dueEpochDay
+        val safeStartEpochDay = minOf(task.startEpochDay, safeDueEpochDay)
+        val safeRepeatEndEpochDay = task.repeatEndEpochDay?.takeIf { it >= safeDueEpochDay }
+
         val normalizedTask = task.copy(
             title = task.title.trim(),
             description = task.description.trim(),
             notes = task.notes.trim(),
+            startEpochDay = safeStartEpochDay,
+            dueEpochDay = safeDueEpochDay,
+            repeatEndEpochDay = safeRepeatEndEpochDay,
             categoryId = safeCategoryId,
             updatedAtEpochMillis = now,
             createdAtEpochMillis = if (task.id == 0L) now else task.createdAtEpochMillis
@@ -129,8 +136,14 @@ class PlantiRepository(
                     nowMillis = nowMillis
                 )
                 if (candidate != null) {
-                    val insertedId = taskDao.insertTask(candidate)
-                    nextOccurrence = candidate.copy(id = insertedId)
+                    val alreadyExists = taskDao.countBySeriesAndDueDay(
+                        seriesId = candidate.seriesId,
+                        dueEpochDay = candidate.dueEpochDay
+                    ) > 0
+                    if (!alreadyExists) {
+                        val insertedId = taskDao.insertTask(candidate)
+                        nextOccurrence = candidate.copy(id = insertedId)
+                    }
                 }
             }
         }
@@ -156,6 +169,33 @@ class PlantiRepository(
         )
     }
 
+    /**
+     * Idempotent completion helper used by notification quick actions so tapping "Complete"
+     * on a stale notification never accidentally un-completes an already-completed task.
+     */
+    suspend fun completeTaskIfPending(
+        taskId: Long,
+        useJalaliForRecurrence: Boolean,
+        todayEpochDay: Long = PlantiCalendarEngine.todayEpochDay(),
+        nowMillis: Long = System.currentTimeMillis()
+    ): ToggleCompletionResult? {
+        val current = taskDao.getTaskById(taskId) ?: return null
+        if (current.isCompleted) {
+            reminderSyncDelegate?.cancelTaskReminder(taskId)
+            return null
+        }
+        return toggleTaskCompletion(
+            taskId = taskId,
+            useJalaliForRecurrence = useJalaliForRecurrence,
+            todayEpochDay = todayEpochDay,
+            nowMillis = nowMillis
+        )
+    }
+
+    fun notifyWidgetsChanged() {
+        widgetSyncDelegate?.requestWidgetUpdate()
+    }
+
     suspend fun deleteTask(taskId: Long) {
         taskDao.deleteTaskById(taskId)
         reminderSyncDelegate?.cancelTaskReminder(taskId)
@@ -178,7 +218,7 @@ class PlantiRepository(
     }
 
     suspend fun updateCategory(category: CategoryEntity) {
-        categoryDao.updateCategory(category)
+        categoryDao.updateCategory(category.copy(customName = category.customName.trim()))
         widgetSyncDelegate?.requestWidgetUpdate()
     }
 

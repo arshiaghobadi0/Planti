@@ -5,6 +5,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,6 +70,7 @@ import com.arshiaexplains.planti.data.local.entity.AppThemeMode
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.security.BiometricAvailability
 import com.arshiaexplains.planti.ui.components.LiquidGlassInteractiveCard
+import com.arshiaexplains.planti.ui.components.LiquidGlassPillBadge
 import com.arshiaexplains.planti.ui.components.LiquidGlassSurface
 import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiLogoBadge
@@ -116,18 +120,29 @@ fun OnboardingScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f)
+                ) {
                     PlantiLogoBadge(
-                        size = 40.dp,
+                        size = 42.dp,
                         contentDescriptionText = stringResource(R.string.cd_app_logo)
                     )
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                    Column {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = stringResource(R.string.app_tagline),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.testTag("onboarding_tagline")
+                        )
+                    }
                 }
 
                 TextButton(
@@ -140,16 +155,24 @@ fun OnboardingScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Step indicator pills
+            // Animated Liquid Glass step indicator pills
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 repeat(3) { idx ->
+                    val pillWidth by animateDpAsState(
+                        targetValue = if (idx == step) 30.dp else 10.dp,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        ),
+                        label = "onboardingStepPill"
+                    )
                     Box(
                         modifier = Modifier
                             .height(8.dp)
-                            .width(if (idx == step) 28.dp else 10.dp)
+                            .width(pillWidth)
                             .clip(CircleShape)
                             .background(
                                 if (idx <= step) MaterialTheme.colorScheme.primary
@@ -504,7 +527,12 @@ fun BiometricLockScreen(
                     size = 80.dp,
                     contentDescriptionText = stringResource(R.string.cd_app_logo)
                 )
-                Spacer(modifier = Modifier.height(22.dp))
+                Spacer(modifier = Modifier.height(14.dp))
+                LiquidGlassPillBadge(
+                    text = stringResource(R.string.app_tagline),
+                    modifier = Modifier.testTag("lock_tagline")
+                )
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = stringResource(R.string.lock_title),
                     style = MaterialTheme.typography.headlineMedium,

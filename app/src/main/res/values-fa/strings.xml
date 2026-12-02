@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">پلنتی</string>
-    <string name="app_tagline">مدیریت روزانه آرام و کاملاً آفلاین</string>
+    <string name="app_tagline">بهتر برنامه‌ریزی کن. هر روز رشد کن.</string>
 
     <!-- Navigation -->
     <string name="nav_home">خانه</string>

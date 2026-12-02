@@ -25,6 +25,9 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE isCompleted = 0 AND reminderEnabled = 1 AND reminderTimeMinutes IS NOT NULL")
     suspend fun getPendingTasksWithReminders(): List<TaskEntity>
 
+    @Query("SELECT COUNT(*) FROM tasks WHERE seriesId = :seriesId AND dueEpochDay = :dueEpochDay")
+    suspend fun countBySeriesAndDueDay(seriesId: String, dueEpochDay: Long): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTask(task: TaskEntity): Long
 

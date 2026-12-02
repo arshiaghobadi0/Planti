@@ -33,7 +33,6 @@ import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,12 +64,11 @@ import com.arshiaexplains.planti.data.local.entity.CategoryEntity
 import com.arshiaexplains.planti.data.local.entity.TaskEntity
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.ui.components.LiquidGlassDialog
+import com.arshiaexplains.planti.ui.components.LiquidGlassSegmentedSwitch
 import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiEmptyStateCard
 import com.arshiaexplains.planti.ui.components.SectionSurfaceCard
 import com.arshiaexplains.planti.ui.components.TaskListCard
-import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipBorder
-import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipColors
 import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
 import com.arshiaexplains.planti.ui.theme.PlantiPrimary
 import com.arshiaexplains.planti.ui.theme.PlantiPrimaryDark
@@ -165,33 +163,22 @@ fun CalendarScreen(
         }
 
         item(key = "calendar_mode_toggle") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                val monthlySelected = viewMode == CalendarViewMode.MONTHLY
-                val dailySelected = viewMode == CalendarViewMode.DAILY
-                FilterChip(
-                    selected = monthlySelected,
-                    onClick = { viewMode = CalendarViewMode.MONTHLY },
-                    label = { Text(stringResource(R.string.calendar_mode_monthly)) },
-                    colors = liquidGlassFilterChipColors(),
-                    border = liquidGlassFilterChipBorder(monthlySelected),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("calendar_mode_monthly")
-                )
-                FilterChip(
-                    selected = dailySelected,
-                    onClick = { viewMode = CalendarViewMode.DAILY },
-                    label = { Text(stringResource(R.string.calendar_mode_daily)) },
-                    colors = liquidGlassFilterChipColors(),
-                    border = liquidGlassFilterChipBorder(dailySelected),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("calendar_mode_daily")
-                )
-            }
+            LiquidGlassSegmentedSwitch(
+                options = listOf(
+                    Triple(
+                        CalendarViewMode.MONTHLY,
+                        stringResource(R.string.calendar_mode_monthly),
+                        "calendar_mode_monthly"
+                    ),
+                    Triple(
+                        CalendarViewMode.DAILY,
+                        stringResource(R.string.calendar_mode_daily),
+                        "calendar_mode_daily"
+                    )
+                ),
+                selectedOption = viewMode,
+                onSelect = { viewMode = it }
+            )
         }
 
         item(key = "calendar_body") {

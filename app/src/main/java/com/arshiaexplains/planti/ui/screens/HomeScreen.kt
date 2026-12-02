@@ -67,6 +67,7 @@ import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.domain.logic.StatisticsCalculator
 import com.arshiaexplains.planti.ui.components.LiquidGlassDialog
 import com.arshiaexplains.planti.ui.components.LiquidGlassInteractiveCard
+import com.arshiaexplains.planti.ui.components.LiquidGlassPillBadge
 import com.arshiaexplains.planti.ui.components.LiquidGlassSurface
 import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiEmptyStateCard
@@ -124,17 +125,16 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = PlantiCalendarEngine.formatFullDate(state.todayEpochDay, isPersian),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+                    LiquidGlassPillBadge(
+                        text = PlantiCalendarEngine.formatFullDate(state.todayEpochDay, isPersian)
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(greetingRes),
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = stringResource(R.string.greeting_subtitle),
                         style = MaterialTheme.typography.bodyMedium,
@@ -438,9 +438,14 @@ private fun DailyProgressHeroCard(
                         }
                     }
 
-                    // Animated circular progress ring inside frosted glass well
+                    // Animated circular progress ring inside luminous frosted glass bezel
                     Box(
-                        modifier = Modifier.size(94.dp),
+                        modifier = Modifier
+                            .size(96.dp)
+                            .clip(CircleShape)
+                            .background(glass.surfaceSubtle)
+                            .border(1.dp, glass.glossyBorderBrush(), CircleShape)
+                            .padding(5.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         val trackColor = if (glass.isDark) {
@@ -449,7 +454,7 @@ private fun DailyProgressHeroCard(
                             Color.Black.copy(alpha = 0.08f)
                         }
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val strokeWidth = 10.dp.toPx()
+                            val strokeWidth = 9.5.dp.toPx()
                             val inset = strokeWidth / 2f
                             val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
                             drawArc(
@@ -475,7 +480,7 @@ private fun DailyProgressHeroCard(
                         }
                         Text(
                             text = PlantiCalendarEngine.formatPercent(completionPercent, isPersian),
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )

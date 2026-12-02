@@ -40,9 +40,10 @@ class PlantiApplication : Application() {
             widgetSyncDelegate = widgetSyncDelegate
         )
 
-        reminderScheduler.ensureNotificationChannel()
         appScope.launch {
             repository.ensureBuiltInCategories()
+            val settings = preferences.getSettingsSnapshot()
+            reminderScheduler.ensureNotificationChannel(settings.language)
         }
         PlantiMaintenanceWorker.schedulePeriodicMaintenance(this)
     }

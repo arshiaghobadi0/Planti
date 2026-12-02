@@ -58,6 +58,17 @@ class PlantiDomainUnitTest {
         val millisUtc = PlantiCalendarEngine.toEpochMillis(epochDay, 9 * 60 + 30, utcTz)
         // Tehran is UTC+03:30 (210 minutes ahead), so 09:30 Tehran occurs earlier than 09:30 UTC
         assertEquals(210 * 60_000L, millisUtc - millisTehran)
+
+        // Verify DST-observing timezone offset differs between winter and summer
+        val nyTz = TimeZone.getTimeZone("America/New_York")
+        val winterDay = PlantiCalendarEngine.gregorianToEpochDay(2026, 1, 15)
+        val summerDay = PlantiCalendarEngine.gregorianToEpochDay(2026, 7, 15)
+        val winterDiff = PlantiCalendarEngine.toEpochMillis(winterDay, 12 * 60, nyTz) -
+            PlantiCalendarEngine.toEpochMillis(winterDay, 12 * 60, utcTz)
+        val summerDiff = PlantiCalendarEngine.toEpochMillis(summerDay, 12 * 60, nyTz) -
+            PlantiCalendarEngine.toEpochMillis(summerDay, 12 * 60, utcTz)
+        assertEquals(5 * 60 * 60_000L, winterDiff)
+        assertEquals(4 * 60 * 60_000L, summerDiff)
     }
 
     @Test
@@ -69,7 +80,7 @@ class PlantiDomainUnitTest {
     }
 
     @Test
-    fun `recurrence generates daily weekly and monthly next occurrences and respects repeatEndEpochDay`() {
+    fun `recurrence generates daily weekly and monthly Gregorian and Jalali occurrences`() {
         val start = PlantiCalendarEngine.gregorianToEpochDay(2025, 1, 31)
         val dailyTask = TaskEntity(
             id = 10L,
@@ -97,6 +108,21 @@ class PlantiDomainUnitTest {
         val expectedFeb28 = PlantiCalendarEngine.gregorianToEpochDay(2025, 2, 28)
         assertEquals(expectedFeb28, nextMonthly!!.dueEpochDay)
 
+        // Monthly Jalali clamping: Shahrivar 31 (month 6, 31 days) -> Mehr 30 (month 7, 30 days)
+        val shahrivar31 = PlantiCalendarEngine.jalaliToEpochDay(1404, 6, 31)
+        val jalaliMonthly = dailyTask.copy(
+            startEpochDay = shahrivar31,
+            dueEpochDay = shahrivar31,
+            recurrenceType = RecurrenceType.MONTHLY,
+            repeatEndEpochDay = null
+        )
+        val nextJalaliMonthly = RecurrenceEngine.createNextOccurrence(jalaliMonthly, useJalali = true)
+        assertNotNull(nextJalaliMonthly)
+        val nextJalaliDate = PlantiCalendarEngine.epochDayToJalali(nextJalaliMonthly!!.dueEpochDay)
+        assertEquals(1404, nextJalaliDate.year)
+        assertEquals(7, nextJalaliDate.month)
+        assertEquals(30, nextJalaliDate.day)
+
         // Weekly recurrence adds exactly 7 days
         val weeklyTask = dailyTask.copy(recurrenceType = RecurrenceType.WEEKLY, repeatEndEpochDay = null)
         val nextWeekly = RecurrenceEngine.createNextOccurrence(weeklyTask, useJalali = false)
@@ -104,13 +130,13 @@ class PlantiDomainUnitTest {
     }
 
     @Test
-    fun `search filtering and sorting produce accurate task ordering`() {
+    fun `search filtering and sorting produce accurate task ordering across title description and notes`() {
         val today = PlantiCalendarEngine.gregorianToEpochDay(2026, 5, 10)
         val tasks = listOf(
-            TaskEntity(id = 1, title = "Write report", description = "Quarterly metrics", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.HIGH, isCompleted = false, createdAtEpochMillis = 100),
-            TaskEntity(id = 2, title = "Buy groceries", description = "Milk and fruit", startEpochDay = today + 2, dueEpochDay = today + 2, categoryId = 3L, priority = TaskPriority.LOW, isCompleted = false, createdAtEpochMillis = 300),
-            TaskEntity(id = 3, title = "Old review", description = "Metrics follow-up", startEpochDay = today - 2, dueEpochDay = today - 2, categoryId = 2L, priority = TaskPriority.MEDIUM, isCompleted = false, createdAtEpochMillis = 200),
-            TaskEntity(id = 4, title = "Finished sprint", description = "", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.HIGH, isCompleted = true, createdAtEpochMillis = 400)
+            TaskEntity(id = 1, title = "Write report", description = "Quarterly metrics", notes = "Send to lead", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.HIGH, isCompleted = false, createdAtEpochMillis = 100),
+            TaskEntity(id = 2, title = "Buy groceries", description = "Milk and fruit", notes = "Check coupon code", startEpochDay = today + 2, dueEpochDay = today + 2, categoryId = 3L, priority = TaskPriority.LOW, isCompleted = false, createdAtEpochMillis = 300),
+            TaskEntity(id = 3, title = "Old review", description = "Metrics follow-up", notes = "", startEpochDay = today - 2, dueEpochDay = today - 2, categoryId = 2L, priority = TaskPriority.MEDIUM, isCompleted = false, createdAtEpochMillis = 200),
+            TaskEntity(id = 4, title = "Finished sprint", description = "", notes = "", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.HIGH, isCompleted = true, createdAtEpochMillis = 400)
         )
 
         // Search in title and description
@@ -121,13 +147,28 @@ class PlantiDomainUnitTest {
         )
         assertEquals(listOf(3L, 1L), searchMetrics.map { it.id })
 
-        // Filter overdue
+        // Search in notes
+        val searchNotes = TaskQueryEngine.filterAndSort(
+            tasks,
+            TaskFilterState(searchQuery = "coupon"),
+            today
+        )
+        assertEquals(listOf(2L), searchNotes.map { it.id })
+
+        // Filter overdue & upcoming & category
         val overdue = TaskQueryEngine.filterAndSort(
             tasks,
             TaskFilterState(dateScope = DateFilterScope.OVERDUE),
             today
         )
         assertEquals(listOf(3L), overdue.map { it.id })
+
+        val upcoming = TaskQueryEngine.filterAndSort(
+            tasks,
+            TaskFilterState(dateScope = DateFilterScope.UPCOMING),
+            today
+        )
+        assertEquals(listOf(2L), upcoming.map { it.id })
 
         // Filter completed
         val completed = TaskQueryEngine.filterAndSort(
@@ -144,12 +185,26 @@ class PlantiDomainUnitTest {
             today
         )
         assertEquals(listOf(1L, 3L, 2L, 4L), byPriority.map { it.id })
+
+        // Sort by created date (newest pending first, completed last)
+        val byCreated = TaskQueryEngine.filterAndSort(
+            tasks,
+            TaskFilterState(sortOption = TaskSortOption.CREATED_DATE),
+            today
+        )
+        assertEquals(listOf(2L, 3L, 1L, 4L), byCreated.map { it.id })
     }
 
     @Test
-    fun `statistics calculator computes real metrics from task list`() {
+    fun `statistics calculator computes real metrics and handles empty database safely`() {
         val today = PlantiCalendarEngine.gregorianToEpochDay(2026, 5, 10)
         val categories = CategoryEntity.builtInDefaults()
+
+        val emptyStats = StatisticsCalculator.calculate(emptyList(), categories, today)
+        assertEquals(0, emptyStats.totalTasks)
+        assertEquals(0, emptyStats.overallCompletionPercent)
+        assertEquals(0, emptyStats.currentStreakDays)
+
         val tasks = listOf(
             TaskEntity(id = 1, title = "T1", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.HIGH, isCompleted = true, completedEpochDay = today),
             TaskEntity(id = 2, title = "T2", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.MEDIUM, isCompleted = false),

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
@@ -178,7 +179,7 @@ class PlantiUiRobolectricTest {
     }
 
     @Test
-    fun `creating, completing, and deleting a task updates UI and database`() {
+    fun `creating, editing, completing, and deleting a task updates UI and database`() {
         launchPlantiApp()
 
         // Open task editor via 3D floating glass FAB
@@ -194,11 +195,25 @@ class PlantiUiRobolectricTest {
         }
         composeTestRule.waitForIdle()
 
-        // Scroll Home LazyColumn down to Today's Tasks and verify display + toggle completion
+        // Scroll Home LazyColumn down to Today's Tasks, open card to edit title
         val createdTask = viewModel.uiState.value.allTasks.first { it.title == "Finish Planti release checklist" }
         composeTestRule.onNodeWithTag("home_screen")
             .performScrollToNode(androidx.compose.ui.test.hasTestTag("task_card_${createdTask.id}"))
-        composeTestRule.onNodeWithText("Finish Planti release checklist").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("task_card_${createdTask.id}").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("task_title_input").performTextClearance()
+        composeTestRule.onNodeWithTag("task_title_input").performTextInput("Planti QA Verified Task")
+        composeTestRule.onNodeWithTag("save_task_button").performScrollTo().performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.allTasks.any { it.id == createdTask.id && it.title == "Planti QA Verified Task" }
+        }
+        composeTestRule.waitForIdle()
+
+        // Toggle completion on updated task
+        composeTestRule.onNodeWithTag("home_screen")
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("task_card_${createdTask.id}"))
+        composeTestRule.onNodeWithText("Planti QA Verified Task").assertIsDisplayed()
 
         composeTestRule.onNodeWithTag("task_toggle_${createdTask.id}").performClick()
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
@@ -232,5 +247,92 @@ class PlantiUiRobolectricTest {
         assertTrue(darkReduced.surfaceBaseTop.alpha > darkFull.surfaceBaseTop.alpha)
         assertFalse(lightFull.isDark)
         assertTrue(darkFull.isDark)
+    }
+
+    @Test
+    fun `calendar sliding mode switch and bilingual tagline render cleanly in both themes and locales`() {
+        launchPlantiApp()
+
+        // Verify Calendar sliding glass segmented switch (Monthly <-> Daily)
+        composeTestRule.onNodeWithTag("nav_calendar").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("calendar_screen").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("calendar_mode_daily").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("calendar_mode_monthly").performClick()
+        composeTestRule.waitForIdle()
+
+        // Verify English tagline on Settings About card
+        composeTestRule.onNodeWithTag("nav_settings").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_about_tagline"))
+        composeTestRule.onNodeWithText("Plan better. Grow daily.").assertIsDisplayed()
+
+        // Switch to Persian RTL + Dark mode and verify Persian tagline and all 5 tabs render cleanly
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_lang_fa"))
+        composeTestRule.onNodeWithTag("settings_lang_fa").performClick()
+        composeTestRule.onNodeWithTag("settings_theme_dark").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            viewModel.uiState.value.settings.language == AppLanguage.PERSIAN &&
+                viewModel.uiState.value.settings.themeMode == AppThemeMode.DARK
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_about_tagline"))
+        composeTestRule.onNodeWithText("بهتر برنامه‌ریزی کن. هر روز رشد کن.").assertIsDisplayed()
+
+        // Visit all 5 screens in Persian Dark RTL
+        composeTestRule.onNodeWithTag("nav_home").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("home_screen").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("nav_tasks").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("tasks_screen").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("nav_calendar").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("calendar_screen").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("nav_statistics").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("statistics_screen").assertIsDisplayed()
+    }
+
+    @Test
+    fun `onboarding renders bilingual tagline and transitions into Home`() {
+        runBlocking {
+            preferences.setOnboardingCompleted(false)
+        }
+        val onboardingVm = PlantiViewModel(repository, preferences, reminderScheduler = null)
+        val deadline = System.currentTimeMillis() + 5_000
+        while (onboardingVm.uiState.value.isLoading && System.currentTimeMillis() < deadline) {
+            Thread.sleep(25)
+        }
+
+        composeTestRule.setContent {
+            PlantiApp(
+                viewModel = onboardingVm,
+                biometricAvailability = BiometricAvailability.AVAILABLE,
+                hasNotificationPermission = true,
+                canScheduleExactAlarms = true,
+                biometricErrorText = null
+            )
+        }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("onboarding_tagline").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Plan better. Grow daily.").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("onboarding_skip_button").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            onboardingVm.uiState.value.settings.onboardingCompleted
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("home_screen").assertIsDisplayed()
     }
 }
