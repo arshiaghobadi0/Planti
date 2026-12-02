@@ -17,10 +17,9 @@ Thank you for your interest in contributing to **Planti**!
    ```
 2. Make focused, well-structured commits following Kotlin official code style (`kotlin.code.style=official`).
 3. Add or update unit / Robolectric tests for any domain logic, persistence, or UI behavior changes.
-4. Verify compilation and tests pass before submitting your pull request:
+4. Verify tests pass before submitting your pull request:
    ```bash
    gradle :app:testDebugUnitTest
-   gradle :app:assembleDebug
    ```
 
 ## Security & Secrets

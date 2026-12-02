@@ -1,4 +1,4 @@
-name: Android Signed Release (APK & AAB)
+name: Android Signed Release APK
 
 on:
   workflow_dispatch:
@@ -10,9 +10,11 @@ permissions:
   contents: read
 
 jobs:
-  release-build:
-    name: Build & Verify Signed Release APK + AAB
+  release-apk:
+    name: Build & Verify Signed Release APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -59,30 +61,26 @@ jobs:
           KEYSTORE_FILE="${RUNNER_TEMP}/planti-release-keystore.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE"
           chmod 600 "$KEYSTORE_FILE"
-          # Verify keystore integrity and confirm alias exists without printing passwords
+          # Verify keystore integrity and alias silently without exposing credentials
           keytool -list -keystore "$KEYSTORE_FILE" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null
-          # Note: app/build.gradle.kts release signingConfig expects keyAlias "upload" in AI Studio;
-          # if your keystore alias differs, ensure the alias in the keystore is "upload" or update it in your CI fork.
           echo "KEYSTORE_PATH=$KEYSTORE_FILE" >> "$GITHUB_ENV"
 
       - name: Run unit & Robolectric verification suite
         run: gradle :app:testDebugUnitTest --stacktrace
 
-      - name: Build signed Release APK and AAB
+      - name: Build Signed Release APK only
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          gradle :app:assembleRelease :app:bundleRelease --stacktrace
+          gradle :app:assembleRelease --stacktrace
 
-      - name: Verify Release APK signature, package ID, and debuggable=false
+      - name: Verify Signed Release APK signature, package ID, and debuggable=false
         run: |
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
-          AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
           BUILD_TOOLS_DIR="$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)"
 
           test -f "$APK_PATH"
-          test -f "$AAB_PATH"
 
           # Verify APK signature and confirm certificate is NOT Android Debug
           CERT_OUT="$("$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$APK_PATH")"
@@ -92,7 +90,7 @@ jobs:
             exit 1
           fi
 
-          # Verify package name and debuggable=false via aapt2
+          # Verify package name = com.arshiaexplains.planti and debuggable=false via aapt2
           BADGING="$("$BUILD_TOOLS_DIR/aapt2" dump badging "$APK_PATH")"
           echo "$BADGING" | grep -q "package: name='com.arshiaexplains.planti'"
           if echo "$BADGING" | grep -q "application-debuggable"; then
@@ -100,18 +98,37 @@ jobs:
             exit 1
           fi
 
-          # Verify AAB signature
-          jarsigner -verify -strict "$AAB_PATH"
+          mkdir -p "${RUNNER_TEMP}/release-output"
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG_NAME="${GITHUB_REF#refs/tags/}"
+            OUT_APK="${RUNNER_TEMP}/release-output/Planti-${TAG_NAME}-release.apk"
+          else
+            OUT_APK="${RUNNER_TEMP}/release-output/Planti-release.apk"
+          fi
+          cp "$APK_PATH" "$OUT_APK"
+          echo "RELEASE_APK_FILE=$OUT_APK" >> "$GITHUB_ENV"
 
       - name: Clean up temporary release keystore
         if: always()
         run: rm -f "${RUNNER_TEMP}/planti-release-keystore.jks"
 
-      - name: Upload signed Release APK & AAB artifacts
+      - name: Upload verified Signed Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: planti-signed-release
-          path: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/bundle/release/app-release.aab
+          name: planti-signed-release-apk
+          path: ${{ env.RELEASE_APK_FILE }}
           retention-days: 30
+
+      - name: Publish Signed Release APK to GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${GITHUB_REF#refs/tags/}"
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" "$RELEASE_APK_FILE" --clobber
+          else
+            gh release create "$TAG_NAME" "$RELEASE_APK_FILE" \
+              --title "Planti ${TAG_NAME}" \
+              --notes "Verified signed Android Release APK for Planti (\`com.arshiaexplains.planti\`)."
+          fi

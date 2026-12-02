@@ -103,51 +103,36 @@ Read the full [Privacy Policy](PRIVACY_POLICY.md) for details.
 ### Prerequisites
 
 - **Android Studio** Ladybug / Meerkat or newer (with Android SDK **36**)
-- **JDK 17** (compile target Java 11 bytecode)
+- **JDK 21** (compile target Java 11 bytecode)
 - **Gradle 9.3.1** (configured in `gradle/wrapper/gradle-wrapper.properties`)
 - Minimum device SDK: **Android 7.0 (API 24)**
 
-### Clone & Build
+### Clone & Test
 
 ```bash
-git clone https://github.com/ArshiaExplains/Planti.git
+git clone https://github.com/arshiaghobadi0/Planti.git
 cd Planti
-```
 
-Open the project in **Android Studio**, allow Gradle sync to complete, and run the `:app` configuration on an emulator or physical Android device.
-
-Or build from the command line (using Gradle 9.3.1):
-
-```bash
 # Run all unit & Robolectric Compose UI tests
 gradle :app:testDebugUnitTest
-
-# Build debug APK
-gradle :app:assembleDebug
 ```
 
-> **Note on debug signing:** `app/build.gradle.kts` expects a `debug.keystore` at the project root for debug builds. If you cloned the repo fresh without one, generate a local debug keystore once:
-> ```bash
-> keytool -genkeypair -v -keystore debug.keystore -storepass android \
->   -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
->   -dname "CN=Android Debug,O=Android,C=US"
-> ```
+### Building a Signed Production Release APK (Only Supported Distributable)
 
-### Building a Signed Release APK / AAB
+Planti is distributed exclusively as a **verified Signed Release APK** via **GitHub Releases**. Debug APK distribution and AAB generation are disabled, and desktop packaging (Windows, macOS, Debian, AppImage) is deferred until requested.
 
-Release signing credentials are read strictly from environment variables (never committed to git):
+Release signing credentials are read strictly from environment variables / GitHub Actions Secrets (never committed to Git):
 
 ```bash
 export KEYSTORE_PATH="/path/to/your-release-key.jks"
 export STORE_PASSWORD="your-keystore-password"
 export KEY_PASSWORD="your-key-password"
 
-# Build signed Android App Bundle (for Google Play)
-gradle :app:bundleRelease
-
-# Build signed release APK
+# Build signed production Release APK
 gradle :app:assembleRelease
 ```
+
+Output: `app/build/outputs/apk/release/app-release.apk` (see `store/RELEASE_CHECKLIST.md` for GitHub Actions secrets and `apksigner` / `aapt2` verification commands).
 
 ---
 

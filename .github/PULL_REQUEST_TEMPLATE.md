@@ -7,5 +7,4 @@ Describe the changes introduced by this pull request.
 - [ ] Verified LTR (English) and RTL (Persian) layout appearance
 - [ ] Added or updated unit / Robolectric tests where applicable
 - [ ] `gradle :app:testDebugUnitTest` passes locally
-- [ ] `gradle :app:assembleDebug` succeeds locally
 - [ ] No secrets, keystores, or `local.properties` files are committed
