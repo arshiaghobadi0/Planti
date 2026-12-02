@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="planti_primary">#E68A42</color>
+    <color name="planti_primary_dark">#C76E28</color>
+    <color name="planti_surface_light">#FAF7F2</color>
+    <color name="planti_card_light">#FFFFFF</color>
+    <color name="planti_surface_dark">#121214</color>
+    <color name="planti_card_dark">#1C1C20</color>
+    <color name="planti_text_primary">#1D1916</color>
+    <color name="planti_text_secondary">#6B6058</color>
+    <color name="planti_text_on_dark">#F5F2EE</color>
+    <color name="planti_text_muted_dark">#ADA59E</color>
+</resources>

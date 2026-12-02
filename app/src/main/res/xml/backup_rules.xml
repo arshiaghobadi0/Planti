@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Android Auto Backup rules for Planti (Android 11 and below).
+   Planti stores user tasks, categories, and settings locally in Room and DataStore.
+   Users can also export and restore local JSON backups anytime via Settings.
+-->
+<full-backup-content>
+    <include domain="database" path="." />
+    <include domain="file" path="datastore/" />
+</full-backup-content>

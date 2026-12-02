@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">پلنتی</string>
+    <string name="app_tagline">مدیریت روزانه آرام و کاملاً آفلاین</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">خانه</string>
+    <string name="nav_tasks">کارها</string>
+    <string name="nav_calendar">تقویم</string>
+    <string name="nav_statistics">آمار</string>
+    <string name="nav_settings">تنظیمات</string>
+
+    <!-- Common Actions -->
+    <string name="action_add_task">کار جدید</string>
+    <string name="action_save">ذخیره</string>
+    <string name="action_cancel">انصراف</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_edit">ویرایش</string>
+    <string name="action_confirm">تأیید</string>
+    <string name="action_continue">ادامه</string>
+    <string name="action_back">بازگشت</string>
+    <string name="action_skip">رد شدن</string>
+    <string name="action_done">انجام شد</string>
+    <string name="action_get_started">شروع کار</string>
+    <string name="action_close">بستن</string>
+    <string name="action_retry">تلاش مجدد</string>
+    <string name="action_clear">پاک کردن</string>
+    <string name="action_today">امروز</string>
+
+    <!-- Greetings -->
+    <string name="greeting_morning">صبح بخیر</string>
+    <string name="greeting_afternoon">عصر بخیر</string>
+    <string name="greeting_evening">شب بخیر</string>
+    <string name="greeting_subtitle">بیایید یک روز منظم و پربازده بسازیم</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step_format">مرحله %1$s از %2$s</string>
+    <string name="onboarding_lang_title">زبان برنامه را انتخاب کنید</string>
+    <string name="onboarding_lang_desc">پلنتی از فارسی (تقویم شمسی و راست‌به‌چپ) و انگلیسی (میلادی و چپ‌به‌راست) به صورت کامل پشتیبانی می‌کند.</string>
+    <string name="onboarding_theme_title">ظاهر دلخواهتان را انتخاب کنید</string>
+    <string name="onboarding_theme_desc">طراحی‌شده با پس‌زمینه گرم و روشن یا حالت تیره ذغالی چشم‌نواز.</string>
+    <string name="onboarding_reminder_title">یادآوری دقیق و آفلاین</string>
+    <string name="onboarding_reminder_desc">دسترسی اعلان و زنگ دقیق را فعال کنید تا پلنتی بدون نیاز به اینترنت، کارهای شما را به‌موقع یادآوری کند.</string>
+    <string name="onboarding_grant_notifications">فعال‌سازی اعلان‌ها</string>
+    <string name="onboarding_notifications_granted">اعلان‌ها فعال است</string>
+    <string name="onboarding_exact_alarm_settings">دسترسی یادآوری دقیق</string>
+    <string name="onboarding_exact_alarm_granted">یادآوری دقیق مجاز است</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_daily_progress">پیشرفت امروز</string>
+    <string name="home_total">کل</string>
+    <string name="home_completed">انجام‌شده</string>
+    <string name="home_pending">باقیمانده</string>
+    <string name="home_todays_tasks">کارهای امروز</string>
+    <string name="home_upcoming_reminders">یادآورهای پیش رو</string>
+    <string name="home_empty_today_title">برنامه امروز شما خالی است</string>
+    <string name="home_empty_today_desc">برای ثبت اولین کار امروز روی دکمه + بزنید و پیشرفت روزانه خود را دنبال کنید.</string>
+    <string name="home_no_upcoming_reminders">یادآور فعالی در پیش رو نیست.</string>
+    <string name="home_all_done_title">همه کارهای امروز انجام شد</string>
+    <string name="home_all_done_desc">تمامی کارهای برنامه‌ریزی‌شده امروز تکمیل شدند. عالی بود!</string>
+    <string name="home_see_all">مشاهده همه</string>
+
+    <!-- Tasks & Editor -->
+    <string name="tasks_title">کارها</string>
+    <string name="tasks_search_hint">جستجو در عنوان، توضیحات یا یادداشت‌ها…</string>
+    <string name="tasks_filter_all">همه</string>
+    <string name="tasks_filter_pending">انجام‌نشده</string>
+    <string name="tasks_filter_completed">انجام‌شده</string>
+    <string name="tasks_date_all">همه تاریخ‌ها</string>
+    <string name="tasks_date_today">امروز</string>
+    <string name="tasks_date_upcoming">آینده</string>
+    <string name="tasks_date_overdue">عقب‌افتاده</string>
+    <string name="tasks_sort_label">مرتب‌سازی</string>
+    <string name="tasks_sort_due">سررسید</string>
+    <string name="tasks_sort_priority">اولویت</string>
+    <string name="tasks_sort_created">زمان ایجاد</string>
+    <string name="tasks_empty_title">کاری با این فیلتر یافت نشد</string>
+    <string name="tasks_empty_desc">کار جدیدی ثبت کنید یا جستجو و فیلترهای فعال را تغییر دهید.</string>
+    <string name="tasks_manage_categories">دسته‌بندی‌ها</string>
+
+    <string name="editor_create_title">کار جدید</string>
+    <string name="editor_edit_title">ویرایش کار</string>
+    <string name="editor_field_title">عنوان کار</string>
+    <string name="editor_field_title_placeholder">چه کاری باید انجام شود؟</string>
+    <string name="editor_field_description">توضیحات</string>
+    <string name="editor_field_description_placeholder">جزئیات مفید را وارد کنید…</string>
+    <string name="editor_field_notes">یادداشت‌ها</string>
+    <string name="editor_field_notes_placeholder">نکات تکمیلی یا یادداشت‌های شخصی…</string>
+    <string name="editor_field_start_date">تاریخ شروع</string>
+    <string name="editor_field_due_date">تاریخ سررسید</string>
+    <string name="editor_field_start_time">ساعت شروع</string>
+    <string name="editor_field_reminder">یادآور</string>
+    <string name="editor_field_reminder_time">ساعت یادآور</string>
+    <string name="editor_field_category">دسته‌بندی</string>
+    <string name="editor_field_priority">اولویت</string>
+    <string name="editor_field_color">رنگ اختصاصی</string>
+    <string name="editor_field_recurrence">تکرار</string>
+    <string name="editor_field_repeat_end">پایان تکرار (اختیاری)</string>
+    <string name="editor_no_time_set">تنظیم نشده</string>
+    <string name="editor_no_end_date">بدون تاریخ پایان</string>
+    <string name="editor_color_default">رنگ دسته‌بندی</string>
+    <string name="editor_error_title_required">لطفاً عنوان کار را وارد کنید.</string>
+    <string name="editor_error_due_before_start">تاریخ سررسید نمی‌تواند قبل از تاریخ شروع باشد.</string>
+    <string name="editor_error_repeat_end_before_due">تاریخ پایان تکرار نمی‌تواند قبل از سررسید باشد.</string>
+    <string name="editor_error_reminder_time_required">در صورت فعال بودن یادآور، ساعت آن را انتخاب کنید.</string>
+    <string name="editor_delete_confirm_title">حذف کار؟</string>
+    <string name="editor_delete_confirm_body">آیا مطمئن هستید؟ «%1$s» برای همیشه حذف شده و یادآور آن لغو می‌شود.</string>
+
+    <!-- Priorities & Recurrence -->
+    <string name="priority_low">کم</string>
+    <string name="priority_medium">متوسط</string>
+    <string name="priority_high">زیاد</string>
+    <string name="recurrence_none">بدون تکرار</string>
+    <string name="recurrence_daily">روزانه</string>
+    <string name="recurrence_weekly">هفتگی</string>
+    <string name="recurrence_monthly">ماهانه</string>
+    <string name="recurrence_next_scheduled">تکمیل شد! نوبت بعدی زمان‌بندی شد.</string>
+
+    <!-- Categories -->
+    <string name="category_general">عمومی</string>
+    <string name="category_work">کار</string>
+    <string name="category_personal">شخصی</string>
+    <string name="category_health">سلامت</string>
+    <string name="category_study">مطالعه</string>
+    <string name="categories_title">مدیریت دسته‌بندی‌ها</string>
+    <string name="categories_add">دسته‌بندی جدید</string>
+    <string name="categories_rename">ویرایش دسته‌بندی</string>
+    <string name="categories_name_label">نام دسته‌بندی</string>
+    <string name="categories_color_label">رنگ</string>
+    <string name="categories_icon_label">آیکون</string>
+    <string name="categories_built_in_badge">پیش‌فرض</string>
+    <string name="categories_delete_title">حذف دسته‌بندی؟</string>
+    <string name="categories_delete_body">کارهای موجود در «%1$s» حذف نمی‌شوند و به صورت امن به دسته‌بندی عمومی منتقل می‌شوند.</string>
+    <string name="categories_error_empty_name">نام دسته‌بندی نمی‌تواند خالی باشد.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">تقویم</string>
+    <string name="calendar_mode_monthly">ماهانه</string>
+    <string name="calendar_mode_daily">روزانه</string>
+    <string name="calendar_prev_month">ماه قبل</string>
+    <string name="calendar_next_month">ماه بعد</string>
+    <string name="calendar_prev_day">روز قبل</string>
+    <string name="calendar_next_day">روز بعد</string>
+    <string name="calendar_tasks_on_date">کارهای این تاریخ</string>
+    <string name="calendar_empty_day">کاری برای این تاریخ ثبت نشده است.</string>
+    <string name="calendar_add_for_day">افزودن کار برای این روز</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">آمار و گزارش</string>
+    <string name="stats_daily_completion">تکمیل روزانه</string>
+    <string name="stats_weekly_progress">پیشرفت هفتگی (۷ روز اخیر)</string>
+    <string name="stats_monthly_progress">پیشرفت ماهانه (۴ هفته اخیر)</string>
+    <string name="stats_completed_vs_pending">انجام‌شده در برابر باقیمانده</string>
+    <string name="stats_category_distribution">توزیع دسته‌بندی‌ها</string>
+    <string name="stats_priority_distribution">توزیع اولویت‌ها</string>
+    <string name="stats_productivity_history">تاریخچه بهره‌وری</string>
+    <string name="stats_streak_label">توالی فعلی</string>
+    <string name="stats_streak_days_format">%1$s روز</string>
+    <string name="stats_week_label_format">هفته %1$s</string>
+    <string name="stats_empty_title">هنوز آماری ثبت نشده است</string>
+    <string name="stats_empty_desc">با افزودن و تکمیل کارها، نمودارهای واقعی از پایگاه داده محلی شما محاسبه می‌شوند.</string>
+    <string name="stats_history_row_format">%1$s انجام‌شده • %2$s زمان‌بندی‌شده</string>
+
+    <!-- Settings -->
+    <string name="settings_title">تنظیمات</string>
+    <string name="settings_section_general">ظاهر و زبان</string>
+    <string name="settings_section_security">امنیت و حریم خصوصی</string>
+    <string name="settings_section_reminders">یادآورها و جریان کار</string>
+    <string name="settings_section_data">پشتیبان‌گیری و داده‌ها</string>
+    <string name="settings_section_about">درباره پلنتی</string>
+
+    <string name="settings_language">زبان</string>
+    <string name="settings_language_english">English (LTR · میلادی)</string>
+    <string name="settings_language_persian">فارسی (RTL · شمسی)</string>
+    <string name="settings_theme">پوسته</string>
+    <string name="settings_theme_system">سیستم</string>
+    <string name="settings_theme_light">روشن</string>
+    <string name="settings_theme_dark">تیره</string>
+
+    <string name="settings_biometric_lock">قفل بیومتریک برنامه</string>
+    <string name="settings_biometric_subtitle">درخواست اثر انگشت، چهره یا رمز دستگاه هنگام ورود</string>
+    <string name="settings_biometric_no_hardware">سخت‌افزار بیومتریک در این دستگاه در دسترس نیست.</string>
+    <string name="settings_biometric_not_enrolled">ابتدا اثر انگشت یا قفل صفحه را در تنظیمات اندروید فعال کنید.</string>
+    <string name="settings_auto_lock">زمان قفل خودکار</string>
+    <string name="settings_auto_lock_immediate">بلافاصله</string>
+    <string name="settings_auto_lock_minutes_format">%1$s دقیقه</string>
+
+    <string name="settings_reminders_enable">فعال‌سازی یادآور کارها</string>
+    <string name="settings_reminders_subtitle">زمان‌بندی اعلان‌های محلی برای کارهای دارای یادآور</string>
+    <string name="settings_notification_status">دسترسی اعلان‌ها</string>
+    <string name="settings_exact_alarm_status">دسترسی یادآوری دقیق</string>
+    <string name="settings_status_granted">فعال</string>
+    <string name="settings_status_missing">غیرفعال — برای تنظیم ضربه بزنید</string>
+    <string name="settings_default_priority">اولویت پیش‌فرض کار جدید</string>
+    <string name="settings_manage_categories">مدیریت دسته‌بندی‌ها</string>
+
+    <string name="settings_export_backup">تهیه نسخه پشتیبان محلی</string>
+    <string name="settings_export_subtitle">ذخیره فایل JSON معتبر از طریق انتخابگر فایل اندروید</string>
+    <string name="settings_import_backup">بازیابی از نسخه پشتیبان</string>
+    <string name="settings_import_subtitle">اعتبارسنجی و ادغام یا جایگزینی داده‌ها از فایل محلی</string>
+    <string name="settings_delete_all_data">حذف همه داده‌های محلی</string>
+    <string name="settings_delete_all_subtitle">پاک کردن دائمی تمامی کارها و دسته‌بندی‌های سفارشی</string>
+    <string name="settings_delete_all_confirm_title">حذف تمامی کارها و داده‌ها؟</string>
+    <string name="settings_delete_all_confirm_body">تمامی کارها، دسته‌بندی‌های سفارشی و یادآورها برای همیشه از این دستگاه حذف می‌شوند. در صورت نیاز ابتدا نسخه پشتیبان بگیرید.</string>
+    <string name="settings_data_cleared">تمامی داده‌های محلی حذف شدند.</string>
+
+    <string name="settings_privacy_policy">سیاست حریم خصوصی</string>
+    <string name="settings_open_source_licenses">مجوزهای متن‌باز</string>
+    <string name="settings_about_developer">توسعه‌دهنده</string>
+    <string name="settings_about_developer_value">Arshia Explains</string>
+    <string name="settings_about_support">ایمیل پشتیبانی</string>
+    <string name="settings_about_support_value">arshiaghobadi0@gmail.com</string>
+    <string name="settings_about_version">نسخه برنامه</string>
+    <string name="settings_about_offline_badge">۱۰۰٪ آفلاین · بدون ردیابی</string>
+
+    <!-- Backup Dialogs & Feedback -->
+    <string name="backup_export_success">نسخه پشتیبان با موفقیت ذخیره شد.</string>
+    <string name="backup_export_failed">ذخیره نسخه پشتیبان ناموفق بود. لطفاً دوباره تلاش کنید.</string>
+    <string name="backup_restore_title">تأیید بازیابی پشتیبان</string>
+    <string name="backup_restore_summary_format">فایل شامل %1$s کار و %2$s دسته‌بندی (نسخه %3$s) است. روش بازیابی را انتخاب کنید:</string>
+    <string name="backup_mode_merge">ادغام با داده‌های فعلی</string>
+    <string name="backup_mode_merge_desc">کارهای فعلی حفظ شده و موارد غیرتکراری از پشتیبان اضافه می‌شوند.</string>
+    <string name="backup_mode_replace">جایگزینی کامل داده‌ها</string>
+    <string name="backup_mode_replace_desc">داده‌های فعلی پاک شده و دقیقاً از روی فایل پشتیبان بازیابی می‌شوند.</string>
+    <string name="backup_restore_success">بازیابی نسخه پشتیبان با موفقیت انجام شد.</string>
+    <string name="backup_error_empty">فایل پشتیبان انتخاب‌شده خالی است.</string>
+    <string name="backup_error_malformed">فایل انتخاب‌شده خراب است یا ساختار JSON معتبر ندارد.</string>
+    <string name="backup_error_wrong_app">این فایل متعلق به برنامه پلنتی نیست.</string>
+    <string name="backup_error_version">نسخه این فایل پشتیبان با نسخه فعلی پلنتی سازگار نیست.</string>
+    <string name="backup_error_schema">اعتبارسنجی فایل پشتیبان به دلیل داده‌های نامعتبر ناموفق بود.</string>
+    <string name="backup_error_io">خواندن فایل پشتیبان انتخاب‌شده ممکن نشد.</string>
+
+    <!-- Reminders & Notifications -->
+    <string name="notification_channel_name">یادآور کارها</string>
+    <string name="notification_channel_desc">اعلان‌های محلی و آفلاین برای کارهای زمان‌بندی‌شده پلنتی</string>
+    <string name="notification_default_body">یادآور کار زمان‌بندی‌شده از پلنتی</string>
+    <string name="notification_action_complete">انجام شد</string>
+    <string name="notification_action_snooze">تعویق ۱۵ دقیقه</string>
+    <string name="reminder_status_exact">یادآور دقیق زمان‌بندی شد.</string>
+    <string name="reminder_status_inexact">یادآور با زمان‌بندی تقریبی ثبت شد. برای دقت کامل، دسترسی یادآوری دقیق را در تنظیمات فعال کنید.</string>
+    <string name="reminder_status_no_permission">یادآور ثبت نشد: دسترسی اعلان‌ها مجاز نیست.</string>
+    <string name="reminder_status_past">یادآور ثبت نشد: زمان انتخاب‌شده در گذشته است.</string>
+    <string name="reminder_status_disabled">یادآور ثبت نشد: یادآورها در تنظیمات غیرفعال هستند.</string>
+    <string name="reminder_status_error">زمان‌بندی یادآور با خطا مواجه شد.</string>
+
+    <!-- Biometric Lock Screen -->
+    <string name="lock_title">پلنتی قفل است</string>
+    <string name="lock_subtitle">برای دسترسی به کارهای خصوصی و آفلاین خود احراز هویت کنید</string>
+    <string name="lock_unlock_button">باز کردن با بیومتریک</string>
+    <string name="lock_prompt_title">ورود به پلنتی</string>
+    <string name="lock_prompt_subtitle">هویت خود را با اثر انگشت یا قفل دستگاه تأیید کنید</string>
+    <string name="lock_unavailable_fallback">احراز هویت بیومتریک روی دستگاه پیکربندی نشده است. برای ورود و بررسی تنظیمات امنیت ضربه بزنید.</string>
+    <string name="lock_continue_unprotected">ورود به برنامه</string>
+
+    <!-- Widget -->
+    <string name="widget_name">امروز در پلنتی</string>
+    <string name="widget_description">نمایش کارهای امروز و میزان پیشرفت به صورت آفلاین.</string>
+    <string name="widget_empty_message">کاری برای امروز ثبت نشده است.\nبرای شروع روی + بزنید.</string>
+    <string name="widget_summary_format">%1$s از %2$s کار امروز انجام شد</string>
+    <string name="widget_refresh_cd">بروزرسانی ویجت</string>
+
+    <!-- Privacy Policy & Licenses -->
+    <string name="privacy_policy_title">سیاست حریم خصوصی</string>
+    <string name="privacy_policy_body">پلنتی توسط Arshia Explains به عنوان یک برنامه کاملاً آفلاین برای مدیریت کارهای روزانه ساخته شده است.\n\n۱. عدم جمع‌آوری داده\nپلنتی هیچ‌گونه داده شخصی، محتوای کارها، آمار مصرف یا شناسه دستگاه را جمع‌آوری، ارسال یا به اشتراک نمی‌گذارد. هیچ سرویس ابری، تبلیغات یا ابزار ردیابی در برنامه وجود ندارد.\n\n۲. ذخیره‌سازی صرفاً محلی\nتمامی کارها، دسته‌بندی‌ها، یادداشت‌ها، آمارها و تنظیمات صرفاً روی دستگاه شما با استفاده از Room (SQLite) و Jetpack DataStore ذخیره می‌شوند.\n\n۳. دسترسی‌های حداقلی\nپلنتی درخواست دسترسی اینترنت، دوربین، میکروفون، مخاطبین یا موقعیت مکانی ندارد. تنها از دسترسی‌های اختیاری اعلان و زنگ دقیق برای یادآورهای محلی، راه‌اندازی مجدد برای بازیابی یادآورها و BiometricPrompt برای قفل اختیاری برنامه استفاده می‌شود.\n\n۴. امنیت بیومتریک\nدر صورت فعال‌سازی قفل برنامه، احراز هویت کاملاً توسط سیستم اندروید انجام می‌شود و پلنتی هرگز به اطلاعات بیومتریک یا رمز شما دسترسی یا ذخیره‌سازی ندارد.\n\n۵. پشتیبان‌گیری محلی و حذف داده‌ها\nشما کنترل کامل بر داده‌های خود دارید و می‌توانید هر زمان از طریق تنظیمات پشتیبان تهیه کرده یا همه داده‌های محلی را برای همیشه حذف کنید.\n\nپشتیبانی: arshiaghobadi0@gmail.com</string>
+
+    <string name="licenses_title">مجوزهای متن‌باز</string>
+    <string name="licenses_body">پلنتی از کتابخانه‌ها و فونت‌های متن‌باز زیر استفاده می‌کند:\n\n• AndroidX Jetpack (Compose, Material 3, Room, DataStore, Navigation, WorkManager, Biometric, AppCompat) — Apache License 2.0\n• Kotlin Standard Library &amp; Kotlinx Coroutines — Apache License 2.0\n• فونت وزیرمتن (Vazirmatn - صابر راستی‌کردار) — SIL Open Font License 1.1\n• فونت Plus Jakarta Sans — SIL Open Font License 1.1\n\nتمامی این کتابخانه‌ها کاملاً به صورت محلی و بدون ارسال داده اجرا می‌شوند.</string>
+
+    <!-- Date / Time Picker Dialogs -->
+    <string name="picker_select_date">انتخاب تاریخ</string>
+    <string name="picker_select_time">انتخاب ساعت</string>
+    <string name="picker_hour">ساعت</string>
+    <string name="picker_minute">دقیقه</string>
+    <string name="cd_toggle_complete">تغییر وضعیت انجام کار</string>
+    <string name="cd_delete_task">حذف کار</string>
+    <string name="cd_app_logo">لوگوی پلنتی</string>
+    <string name="error_generic_db">عملیات انجام نشد. لطفاً دوباره تلاش کنید.</string>
+</resources>

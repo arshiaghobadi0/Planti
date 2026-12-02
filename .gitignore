@@ -1,0 +1,48 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Gradle and Kotlin build outputs
+.gradle/
+.kotlin/
+/build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local configuration & secrets (never commit signing keys or env files)
+local.properties
+.env
+.env.local
+*.jks
+*.keystore
+*.p12
+*.pem
+debug.keystore
+google-services.json
+
+# IDE & Editor files
+*.iml
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# AI Studio & local scratch directories
+.aistudio/
+.build-outputs/
+workspace/
+
+# OS metadata files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Log files
+*.log
+hs_err_pid*

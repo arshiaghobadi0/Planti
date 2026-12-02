@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Planti</string>
+    <string name="app_tagline">Calm, offline daily focus</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_calendar">Calendar</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Common Actions -->
+    <string name="action_add_task">New Task</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_back">Back</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_done">Done</string>
+    <string name="action_get_started">Get Started</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_today">Today</string>
+
+    <!-- Greetings -->
+    <string name="greeting_morning">Good morning</string>
+    <string name="greeting_afternoon">Good afternoon</string>
+    <string name="greeting_evening">Good evening</string>
+    <string name="greeting_subtitle">Let\'s plan a focused day</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step_format">Step %1$s of %2$s</string>
+    <string name="onboarding_lang_title">Choose your language</string>
+    <string name="onboarding_lang_desc">Planti supports English (Gregorian, LTR) and Persian (Solar Hijri / Jalali, RTL). You can switch anytime.</string>
+    <string name="onboarding_theme_title">Pick your atmosphere</string>
+    <string name="onboarding_theme_desc">Designed with warm alabaster light surfaces and deep charcoal dark surfaces.</string>
+    <string name="onboarding_reminder_title">Stay on schedule offline</string>
+    <string name="onboarding_reminder_desc">Allow notifications and exact alarms so Planti can remind you right on time—without internet or cloud accounts.</string>
+    <string name="onboarding_grant_notifications">Enable Notifications</string>
+    <string name="onboarding_notifications_granted">Notifications Enabled</string>
+    <string name="onboarding_exact_alarm_settings">Exact Alarm Access</string>
+    <string name="onboarding_exact_alarm_granted">Exact Alarms Permitted</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_daily_progress">Daily Progress</string>
+    <string name="home_total">Total</string>
+    <string name="home_completed">Completed</string>
+    <string name="home_pending">Pending</string>
+    <string name="home_todays_tasks">Today\'s Tasks</string>
+    <string name="home_upcoming_reminders">Upcoming Reminders</string>
+    <string name="home_empty_today_title">Your day is wide open</string>
+    <string name="home_empty_today_desc">Tap the + button below to add your first task for today and watch your progress grow.</string>
+    <string name="home_no_upcoming_reminders">No upcoming reminders scheduled.</string>
+    <string name="home_all_done_title">All caught up for today</string>
+    <string name="home_all_done_desc">Every task scheduled for today is complete. Great work!</string>
+    <string name="home_see_all">See all</string>
+
+    <!-- Tasks & Editor -->
+    <string name="tasks_title">Tasks</string>
+    <string name="tasks_search_hint">Search titles, descriptions, or notes…</string>
+    <string name="tasks_filter_all">All</string>
+    <string name="tasks_filter_pending">Pending</string>
+    <string name="tasks_filter_completed">Completed</string>
+    <string name="tasks_date_all">Any Date</string>
+    <string name="tasks_date_today">Today</string>
+    <string name="tasks_date_upcoming">Upcoming</string>
+    <string name="tasks_date_overdue">Overdue</string>
+    <string name="tasks_sort_label">Sort</string>
+    <string name="tasks_sort_due">Due Date</string>
+    <string name="tasks_sort_priority">Priority</string>
+    <string name="tasks_sort_created">Created</string>
+    <string name="tasks_empty_title">No tasks match your view</string>
+    <string name="tasks_empty_desc">Create a new task or adjust your active search and filters.</string>
+    <string name="tasks_manage_categories">Categories</string>
+
+    <string name="editor_create_title">Create Task</string>
+    <string name="editor_edit_title">Edit Task</string>
+    <string name="editor_field_title">Task Title</string>
+    <string name="editor_field_title_placeholder">What needs to be done?</string>
+    <string name="editor_field_description">Description</string>
+    <string name="editor_field_description_placeholder">Add helpful details…</string>
+    <string name="editor_field_notes">Notes</string>
+    <string name="editor_field_notes_placeholder">Extra notes, checklist ideas, or context…</string>
+    <string name="editor_field_start_date">Start Date</string>
+    <string name="editor_field_due_date">Due Date</string>
+    <string name="editor_field_start_time">Start Time</string>
+    <string name="editor_field_reminder">Reminder</string>
+    <string name="editor_field_reminder_time">Reminder Time</string>
+    <string name="editor_field_category">Category</string>
+    <string name="editor_field_priority">Priority</string>
+    <string name="editor_field_color">Accent Color</string>
+    <string name="editor_field_recurrence">Repeat</string>
+    <string name="editor_field_repeat_end">Repeat Until (Optional)</string>
+    <string name="editor_no_time_set">Not set</string>
+    <string name="editor_no_end_date">No end date</string>
+    <string name="editor_color_default">Category Default</string>
+    <string name="editor_error_title_required">Please enter a task title.</string>
+    <string name="editor_error_due_before_start">Due date cannot be earlier than start date.</string>
+    <string name="editor_error_repeat_end_before_due">Repeat end date cannot be earlier than due date.</string>
+    <string name="editor_error_reminder_time_required">Select a reminder time when reminder is enabled.</string>
+    <string name="editor_delete_confirm_title">Delete task?</string>
+    <string name="editor_delete_confirm_body">This will permanently remove \"%1$s\" and cancel its reminder.</string>
+
+    <!-- Priorities & Recurrence -->
+    <string name="priority_low">Low</string>
+    <string name="priority_medium">Medium</string>
+    <string name="priority_high">High</string>
+    <string name="recurrence_none">Does not repeat</string>
+    <string name="recurrence_daily">Daily</string>
+    <string name="recurrence_weekly">Weekly</string>
+    <string name="recurrence_monthly">Monthly</string>
+    <string name="recurrence_next_scheduled">Completed! Next occurrence scheduled.</string>
+
+    <!-- Categories -->
+    <string name="category_general">General</string>
+    <string name="category_work">Work</string>
+    <string name="category_personal">Personal</string>
+    <string name="category_health">Health</string>
+    <string name="category_study">Study</string>
+    <string name="categories_title">Manage Categories</string>
+    <string name="categories_add">Add Category</string>
+    <string name="categories_rename">Edit Category</string>
+    <string name="categories_name_label">Category Name</string>
+    <string name="categories_color_label">Color</string>
+    <string name="categories_icon_label">Icon</string>
+    <string name="categories_built_in_badge">Built-in</string>
+    <string name="categories_delete_title">Delete category?</string>
+    <string name="categories_delete_body">Tasks in \"%1$s\" will NOT be deleted—they will safely move to General.</string>
+    <string name="categories_error_empty_name">Category name cannot be empty.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_mode_monthly">Monthly</string>
+    <string name="calendar_mode_daily">Daily</string>
+    <string name="calendar_prev_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_prev_day">Previous day</string>
+    <string name="calendar_next_day">Next day</string>
+    <string name="calendar_tasks_on_date">Scheduled Tasks</string>
+    <string name="calendar_empty_day">No tasks scheduled for this date.</string>
+    <string name="calendar_add_for_day">Add Task for Date</string>
+
+    <!-- Statistics -->
+    <string name="stats_title">Statistics</string>
+    <string name="stats_daily_completion">Daily Completion</string>
+    <string name="stats_weekly_progress">Weekly Progress (7 Days)</string>
+    <string name="stats_monthly_progress">Monthly Progress (4 Weeks)</string>
+    <string name="stats_completed_vs_pending">Completed vs. Pending</string>
+    <string name="stats_category_distribution">Category Distribution</string>
+    <string name="stats_priority_distribution">Priority Distribution</string>
+    <string name="stats_productivity_history">Productivity History</string>
+    <string name="stats_streak_label">Current Streak</string>
+    <string name="stats_streak_days_format">%1$s days</string>
+    <string name="stats_week_label_format">W%1$s</string>
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_empty_desc">Add and complete tasks to see real-time productivity charts calculated from your local database.</string>
+    <string name="stats_history_row_format">%1$s completed • %2$s scheduled</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_general">Appearance &amp; Language</string>
+    <string name="settings_section_security">Security &amp; Privacy</string>
+    <string name="settings_section_reminders">Reminders &amp; Workflow</string>
+    <string name="settings_section_data">Backup &amp; Data</string>
+    <string name="settings_section_about">About Planti</string>
+
+    <string name="settings_language">Language</string>
+    <string name="settings_language_english">English (LTR · Gregorian)</string>
+    <string name="settings_language_persian">فارسی (RTL · Jalali)</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_biometric_lock">Biometric App Lock</string>
+    <string name="settings_biometric_subtitle">Require fingerprint, biometrics, or device PIN to open Planti</string>
+    <string name="settings_biometric_no_hardware">Biometric hardware is unavailable on this device.</string>
+    <string name="settings_biometric_not_enrolled">Set up a fingerprint or screen lock in Android Settings first.</string>
+    <string name="settings_auto_lock">Auto-Lock Timeout</string>
+    <string name="settings_auto_lock_immediate">Immediately</string>
+    <string name="settings_auto_lock_minutes_format">%1$s min</string>
+
+    <string name="settings_reminders_enable">Enable Task Reminders</string>
+    <string name="settings_reminders_subtitle">Schedule local notifications for tasks with reminder times</string>
+    <string name="settings_notification_status">Notification Permission</string>
+    <string name="settings_exact_alarm_status">Exact Alarm Access</string>
+    <string name="settings_status_granted">Granted</string>
+    <string name="settings_status_missing">Not granted — tap to configure</string>
+    <string name="settings_default_priority">Default Task Priority</string>
+    <string name="settings_manage_categories">Manage Categories</string>
+
+    <string name="settings_export_backup">Export Local Backup</string>
+    <string name="settings_export_subtitle">Save a validated JSON copy via Android Storage Access Framework</string>
+    <string name="settings_import_backup">Restore from Backup</string>
+    <string name="settings_import_subtitle">Validate and merge or replace tasks from a local backup file</string>
+    <string name="settings_delete_all_data">Delete All Local Data</string>
+    <string name="settings_delete_all_subtitle">Permanently erase all tasks and custom categories from this device</string>
+    <string name="settings_delete_all_confirm_title">Delete all tasks and data?</string>
+    <string name="settings_delete_all_confirm_body">All tasks, custom categories, and scheduled reminders will be permanently deleted from this device. Export a backup first if you want to keep a copy.</string>
+    <string name="settings_data_cleared">All local data has been deleted.</string>
+
+    <string name="settings_privacy_policy">Privacy Policy</string>
+    <string name="settings_open_source_licenses">Open-Source Licenses</string>
+    <string name="settings_about_developer">Developer</string>
+    <string name="settings_about_developer_value">Arshia Explains</string>
+    <string name="settings_about_support">Support Email</string>
+    <string name="settings_about_support_value">arshiaghobadi0@gmail.com</string>
+    <string name="settings_about_version">App Version</string>
+    <string name="settings_about_offline_badge">100% Offline · Zero Tracking</string>
+
+    <!-- Backup Dialogs & Feedback -->
+    <string name="backup_export_success">Backup exported successfully.</string>
+    <string name="backup_export_failed">Failed to export backup. Check storage permissions and try again.</string>
+    <string name="backup_restore_title">Confirm Backup Restore</string>
+    <string name="backup_restore_summary_format">Backup contains %1$s tasks and %2$s categories (Format v%3$s). Choose how to restore:</string>
+    <string name="backup_mode_merge">Merge with existing data</string>
+    <string name="backup_mode_merge_desc">Keep your current tasks and add non-duplicate records from the backup.</string>
+    <string name="backup_mode_replace">Replace all existing data</string>
+    <string name="backup_mode_replace_desc">Erase current local tasks and restore strictly from this backup file.</string>
+    <string name="backup_restore_success">Backup restored successfully.</string>
+    <string name="backup_error_empty">The selected backup file is empty.</string>
+    <string name="backup_error_malformed">The selected file is corrupted or not valid JSON.</string>
+    <string name="backup_error_wrong_app">This file is not a Planti backup.</string>
+    <string name="backup_error_version">This backup version is not supported by this version of Planti.</string>
+    <string name="backup_error_schema">Backup validation failed due to invalid or missing fields.</string>
+    <string name="backup_error_io">Could not read the selected backup file.</string>
+
+    <!-- Reminders & Notifications -->
+    <string name="notification_channel_name">Task Reminders</string>
+    <string name="notification_channel_desc">Local offline reminders for scheduled Planti tasks</string>
+    <string name="notification_default_body">Scheduled task reminder from Planti</string>
+    <string name="notification_action_complete">Complete</string>
+    <string name="notification_action_snooze">Snooze 15m</string>
+    <string name="reminder_status_exact">Exact reminder scheduled.</string>
+    <string name="reminder_status_inexact">Scheduled with approximate timing. Grant Exact Alarm access in Settings for exact delivery.</string>
+    <string name="reminder_status_no_permission">Reminder NOT scheduled: Notification permission is denied.</string>
+    <string name="reminder_status_past">Reminder NOT scheduled: Selected reminder time is in the past.</string>
+    <string name="reminder_status_disabled">Reminder NOT scheduled: Reminders are turned off in Settings.</string>
+    <string name="reminder_status_error">Reminder could not be scheduled.</string>
+
+    <!-- Biometric Lock Screen -->
+    <string name="lock_title">Planti is Locked</string>
+    <string name="lock_subtitle">Authenticate to access your private offline tasks</string>
+    <string name="lock_unlock_button">Unlock with Biometrics</string>
+    <string name="lock_prompt_title">Unlock Planti</string>
+    <string name="lock_prompt_subtitle">Verify your identity using biometrics or device screen lock</string>
+    <string name="lock_unavailable_fallback">Biometric authentication is no longer configured on this device. Tap below to unlock and review security settings.</string>
+    <string name="lock_continue_unprotected">Continue to App</string>
+
+    <!-- Widget -->
+    <string name="widget_name">Planti Today</string>
+    <string name="widget_description">Shows today\'s tasks and completion progress offline.</string>
+    <string name="widget_empty_message">No tasks scheduled for today.\nTap + to plan your day.</string>
+    <string name="widget_summary_format">%1$s of %2$s completed today</string>
+    <string name="widget_refresh_cd">Refresh widget</string>
+
+    <!-- Privacy Policy & Licenses -->
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_policy_body">Planti is built by Arshia Explains as a strictly offline personal productivity application.\n\n1. Zero Data Collection\nPlanti does not collect, transmit, sell, or share any personal data, task content, usage analytics, or device identifiers. The app does not include advertising SDKs, third-party trackers, or cloud accounts.\n\n2. Local On-Device Storage Only\nAll tasks, categories, notes, statistics, and preferences are stored exclusively on your device using Android Room (SQLite) and Jetpack DataStore.\n\n3. Minimal Permissions\nPlanti does not request Internet, Camera, Microphone, Contacts, or Location permissions. It only uses optional Notification and Exact Alarm permissions for local reminders, Boot Completed to restore local reminders after device restart, and Android BiometricPrompt for optional app locking.\n\n4. Biometric Security\nWhen Biometric App Lock is enabled, authentication is handled entirely by Android\'s system BiometricPrompt. Planti never accesses, reads, or stores biometric templates or PINs.\n\n5. Local Backups &amp; Data Deletion\nYou remain in complete control of your data. You may export or import backups locally via Android Storage Access Framework, or permanently delete all local data at any time from Settings.\n\nContact: arshiaghobadi0@gmail.com</string>
+
+    <string name="licenses_title">Open-Source Licenses</string>
+    <string name="licenses_body">Planti uses the following open-source libraries and fonts:\n\n• AndroidX Jetpack (Compose, Material 3, Room, DataStore, Navigation, WorkManager, Biometric, AppCompat) — Apache License 2.0\n• Kotlin Standard Library &amp; Kotlinx Coroutines — Apache License 2.0\n• Vazirmatn Font (Saber Rastikerdar) — SIL Open Font License 1.1\n• Plus Jakarta Sans Font (Tokotype) — SIL Open Font License 1.1\n\nAll libraries operate strictly locally on-device with zero telemetry.</string>
+
+    <!-- Date / Time Picker Dialogs -->
+    <string name="picker_select_date">Select Date</string>
+    <string name="picker_select_time">Select Time</string>
+    <string name="picker_hour">Hour</string>
+    <string name="picker_minute">Minute</string>
+    <string name="cd_toggle_complete">Toggle task completion</string>
+    <string name="cd_delete_task">Delete task</string>
+    <string name="cd_app_logo">Planti logo</string>
+    <string name="error_generic_db">Could not complete the operation. Please try again.</string>
+</resources>
