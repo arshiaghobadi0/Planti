@@ -3,6 +3,7 @@ package com.arshiaexplains.planti.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,10 +11,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,7 +30,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -34,7 +37,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,9 +64,16 @@ import com.arshiaexplains.planti.data.local.entity.AppThemeMode
 import com.arshiaexplains.planti.data.local.entity.CategoryEntity
 import com.arshiaexplains.planti.data.local.entity.TaskEntity
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
+import com.arshiaexplains.planti.ui.components.LiquidGlassDialog
+import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiEmptyStateCard
 import com.arshiaexplains.planti.ui.components.SectionSurfaceCard
 import com.arshiaexplains.planti.ui.components.TaskListCard
+import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipBorder
+import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipColors
+import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
+import com.arshiaexplains.planti.ui.theme.PlantiPrimary
+import com.arshiaexplains.planti.ui.theme.PlantiPrimaryDark
 import com.arshiaexplains.planti.ui.theme.PlantiTheme
 import com.arshiaexplains.planti.ui.theme.SemanticSuccess
 import com.arshiaexplains.planti.ui.viewmodel.PlantiUiState
@@ -83,6 +93,8 @@ fun CalendarScreen(
     modifier: Modifier = Modifier
 ) {
     val isPersian = state.settings.language.isPersian
+    val glass = LocalLiquidGlassTokens.current
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     var viewMode by remember { mutableStateOf(CalendarViewMode.MONTHLY) }
     var selectedEpochDay by remember { mutableLongStateOf(state.todayEpochDay) }
 
@@ -92,7 +104,6 @@ fun CalendarScreen(
     var displayYear by remember { mutableIntStateOf(initialYm.first) }
     var displayMonth by remember { mutableIntStateOf(initialYm.second) }
 
-    // Synchronize displayed month/year cleanly when language switches between Jalali and Gregorian
     LaunchedEffect(isPersian) {
         val (y, m) = PlantiCalendarEngine.yearMonthOf(selectedEpochDay, isPersian)
         displayYear = y
@@ -120,10 +131,14 @@ fun CalendarScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("calendar_screen"),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(
+            start = 18.dp,
+            end = 18.dp,
+            top = 12.dp,
+            bottom = 112.dp + navBottom
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header + Mode Toggle + Jump Today
         item(key = "calendar_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -132,7 +147,8 @@ fun CalendarScreen(
             ) {
                 Text(
                     text = stringResource(R.string.calendar_title),
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 TextButton(
                     onClick = {
@@ -153,18 +169,24 @@ fun CalendarScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
+                val monthlySelected = viewMode == CalendarViewMode.MONTHLY
+                val dailySelected = viewMode == CalendarViewMode.DAILY
                 FilterChip(
-                    selected = viewMode == CalendarViewMode.MONTHLY,
+                    selected = monthlySelected,
                     onClick = { viewMode = CalendarViewMode.MONTHLY },
                     label = { Text(stringResource(R.string.calendar_mode_monthly)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(monthlySelected),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("calendar_mode_monthly")
                 )
                 FilterChip(
-                    selected = viewMode == CalendarViewMode.DAILY,
+                    selected = dailySelected,
                     onClick = { viewMode = CalendarViewMode.DAILY },
                     label = { Text(stringResource(R.string.calendar_mode_daily)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(dailySelected),
                     modifier = Modifier
                         .weight(1f)
                         .testTag("calendar_mode_daily")
@@ -172,9 +194,8 @@ fun CalendarScreen(
             }
         }
 
-        // Calendar Card (Monthly Grid or Daily Strip)
         item(key = "calendar_body") {
-            SectionSurfaceCard {
+            SectionSurfaceCard(elevated = true) {
                 AnimatedContent(targetState = viewMode, label = "calendarModeAnim") { mode ->
                     if (mode == CalendarViewMode.MONTHLY) {
                         MonthlyCalendarGrid(
@@ -216,7 +237,6 @@ fun CalendarScreen(
             }
         }
 
-        // Selected Date Tasks Header
         item(key = "selected_day_header") {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -226,7 +246,8 @@ fun CalendarScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.calendar_tasks_on_date),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = PlantiCalendarEngine.formatFullDate(selectedEpochDay, isPersian),
@@ -236,7 +257,12 @@ fun CalendarScreen(
                 }
                 FilledTonalButton(
                     onClick = { onAddTaskForDate(selectedEpochDay) },
-                    shape = RoundedCornerShape(14.dp)
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = glass.surfaceChipUnselected,
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    border = BorderStroke(1.dp, glass.borderMid)
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(4.dp))
@@ -271,9 +297,8 @@ fun CalendarScreen(
     }
 
     pendingDeleteTask?.let { taskToDelete ->
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { pendingDeleteTask = null },
-            shape = RoundedCornerShape(26.dp),
             title = { Text(stringResource(R.string.editor_delete_confirm_title)) },
             text = { Text(stringResource(R.string.editor_delete_confirm_body, taskToDelete.title)) },
             confirmButton = {
@@ -282,6 +307,7 @@ fun CalendarScreen(
                         onDeleteTask(taskToDelete.id)
                         pendingDeleteTask = null
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.action_delete))
@@ -308,6 +334,7 @@ private fun MonthlyCalendarGrid(
     onNextMonth: () -> Unit,
     onSelectDay: (Long) -> Unit
 ) {
+    val glass = LocalLiquidGlassTokens.current
     val cells = remember(year, month, isPersian) {
         PlantiCalendarEngine.buildMonthGrid(year, month, isPersian)
     }
@@ -328,7 +355,8 @@ private fun MonthlyCalendarGrid(
             Text(
                 text = PlantiCalendarEngine.formatMonthYear(year, month, isPersian),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
             )
             IconButton(onClick = onNextMonth) {
                 Icon(
@@ -362,19 +390,36 @@ private fun MonthlyCalendarGrid(
                     val hasCompleted = dayTasks.any { it.isCompleted }
                     val isSelected = dayEpoch == selectedEpochDay
                     val isToday = dayEpoch == todayEpochDay
+                    val cellShape = RoundedCornerShape(14.dp)
 
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(0.95f)
                             .padding(2.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(
+                            .clip(cellShape)
+                            .then(
                                 when {
-                                    dayEpoch == null -> Color.Transparent
-                                    isSelected -> MaterialTheme.colorScheme.primary
-                                    isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-                                    else -> Color.Transparent
+                                    dayEpoch == null -> Modifier
+                                    isSelected -> Modifier
+                                        .background(
+                                            Brush.linearGradient(listOf(PlantiPrimary, PlantiPrimaryDark))
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = Color.White.copy(alpha = 0.5f),
+                                            shape = cellShape
+                                        )
+                                    isToday -> Modifier
+                                        .background(
+                                            PlantiPrimary.copy(alpha = if (glass.isDark) 0.22f else 0.16f)
+                                        )
+                                        .border(
+                                            width = 1.dp,
+                                            color = PlantiPrimary.copy(alpha = 0.55f),
+                                            shape = cellShape
+                                        )
+                                    else -> Modifier
                                 }
                             )
                             .clickable(enabled = dayEpoch != null) {
@@ -393,7 +438,7 @@ private fun MonthlyCalendarGrid(
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
                                     color = when {
-                                        isSelected -> MaterialTheme.colorScheme.onPrimary
+                                        isSelected -> Color.White
                                         isToday -> MaterialTheme.colorScheme.primary
                                         else -> MaterialTheme.colorScheme.onSurface
                                     }
@@ -440,6 +485,7 @@ private fun DailyCalendarNavigator(
     tasksByDay: Map<Long, List<TaskEntity>>,
     onSelectDay: (Long) -> Unit
 ) {
+    val glass = LocalLiquidGlassTokens.current
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -478,29 +524,34 @@ private fun DailyCalendarNavigator(
                 val isSelected = day == selectedEpochDay
                 val isToday = day == todayEpochDay
                 val count = tasksByDay[day]?.size ?: 0
-                Surface(
+                val dayShape = RoundedCornerShape(16.dp)
+
+                Box(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable { onSelectDay(day) },
-                    shape = RoundedCornerShape(16.dp),
-                    color = when {
-                        isSelected -> MaterialTheme.colorScheme.primary
-                        isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-                        else -> MaterialTheme.colorScheme.surfaceContainerLow
-                    },
-                    border = if (isToday && !isSelected) {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                    } else null
+                        .clip(dayShape)
+                        .then(
+                            when {
+                                isSelected -> Modifier
+                                    .background(Brush.linearGradient(listOf(PlantiPrimary, PlantiPrimaryDark)))
+                                    .border(1.dp, Color.White.copy(alpha = 0.55f), dayShape)
+                                isToday -> Modifier
+                                    .background(PlantiPrimary.copy(alpha = if (glass.isDark) 0.22f else 0.16f))
+                                    .border(1.dp, PlantiPrimary.copy(alpha = 0.55f), dayShape)
+                                else -> Modifier
+                                    .background(glass.surfaceSubtle)
+                                    .border(1.dp, glass.glossyBorderBrush(), dayShape)
+                            }
+                        )
+                        .clickable { onSelectDay(day) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = PlantiCalendarEngine.formatWeekdayShort(day, isPersian),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                            color = if (isSelected) Color.White.copy(alpha = 0.88f)
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Spacer(modifier = Modifier.height(4.dp))
@@ -509,7 +560,7 @@ private fun DailyCalendarNavigator(
                             text = PlantiCalendarEngine.formatNumber(dayNum, isPersian),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Box(
@@ -535,15 +586,17 @@ private fun DailyCalendarNavigator(
 @Composable
 private fun CalendarScreenPreview() {
     PlantiTheme(themeMode = AppThemeMode.LIGHT, language = AppLanguage.PERSIAN) {
-        CalendarScreen(
-            state = PlantiUiState(
-                isLoading = false,
-                categories = CategoryEntity.builtInDefaults()
-            ),
-            onAddTaskForDate = {},
-            onEditTask = {},
-            onToggleComplete = {},
-            onDeleteTask = {}
-        )
+        PlantiAmbientGlassBackground {
+            CalendarScreen(
+                state = PlantiUiState(
+                    isLoading = false,
+                    categories = CategoryEntity.builtInDefaults()
+                ),
+                onAddTaskForDate = {},
+                onEditTask = {},
+                onToggleComplete = {},
+                onDeleteTask = {}
+            )
+        }
     }
 }

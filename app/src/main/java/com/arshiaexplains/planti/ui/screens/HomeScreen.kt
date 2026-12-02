@@ -3,19 +3,21 @@ package com.arshiaexplains.planti.ui.screens
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,16 +27,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAddCheck
 import androidx.compose.material.icons.rounded.TaskAlt
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -65,11 +65,17 @@ import com.arshiaexplains.planti.data.local.entity.TaskEntity
 import com.arshiaexplains.planti.data.local.entity.TaskPriority
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.domain.logic.StatisticsCalculator
+import com.arshiaexplains.planti.ui.components.LiquidGlassDialog
+import com.arshiaexplains.planti.ui.components.LiquidGlassInteractiveCard
+import com.arshiaexplains.planti.ui.components.LiquidGlassSurface
+import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiEmptyStateCard
 import com.arshiaexplains.planti.ui.components.PlantiLogoBadge
 import com.arshiaexplains.planti.ui.components.TaskListCard
+import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
 import com.arshiaexplains.planti.ui.theme.PlantiPrimary
 import com.arshiaexplains.planti.ui.theme.PlantiPrimaryDark
+import com.arshiaexplains.planti.ui.theme.PlantiPrimaryLight
 import com.arshiaexplains.planti.ui.theme.PlantiTheme
 import com.arshiaexplains.planti.ui.theme.SemanticSuccess
 import com.arshiaexplains.planti.ui.viewmodel.PlantiUiState
@@ -85,10 +91,12 @@ fun HomeScreen(
     modifier: Modifier = Modifier
 ) {
     val isPersian = state.settings.language.isPersian
+    val glass = LocalLiquidGlassTokens.current
     val categoryMap = remember(state.categories) { state.categories.associateBy { it.id } }
     val daily = state.statistics.dailySummary
     var pendingDeleteTask by remember { mutableStateOf<TaskEntity?>(null) }
 
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val hour = remember { PlantiCalendarEngine.currentHourOfDay() }
     val greetingRes = when (hour) {
         in 5..11 -> R.string.greeting_morning
@@ -100,7 +108,12 @@ fun HomeScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("home_screen"),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(
+            start = 18.dp,
+            end = 18.dp,
+            top = 12.dp,
+            bottom = 112.dp + navBottom
+        ),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         // Greeting Header
@@ -136,7 +149,7 @@ fun HomeScreen(
             }
         }
 
-        // Hero Progress Card (ZedSecure-inspired elevated expressive surface)
+        // Liquid Glass Hero Progress Card
         item(key = "hero_progress") {
             DailyProgressHeroCard(
                 totalCount = daily.totalCount,
@@ -158,11 +171,10 @@ fun HomeScreen(
                 )
 
                 if (state.upcomingReminders.isEmpty()) {
-                    Surface(
+                    LiquidGlassSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                        shape = RoundedCornerShape(22.dp),
+                        shadowElevation = 5.dp
                     ) {
                         Row(
                             modifier = Modifier.padding(16.dp),
@@ -184,22 +196,29 @@ fun HomeScreen(
                 } else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(state.upcomingReminders, key = { "rem_${it.id}" }) { task ->
-                            Surface(
-                                modifier = Modifier
-                                    .width(210.dp)
-                                    .clip(RoundedCornerShape(20.dp))
-                                    .clickable { onEditTask(task) },
-                                shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                            LiquidGlassInteractiveCard(
+                                onClick = { onEditTask(task) },
+                                modifier = Modifier.width(214.dp),
+                                shape = RoundedCornerShape(22.dp),
+                                elevated = true,
+                                shadowElevation = 8.dp
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Box(
                                             modifier = Modifier
-                                                .size(28.dp)
+                                                .size(30.dp)
                                                 .clip(CircleShape)
-                                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                                .background(
+                                                    MaterialTheme.colorScheme.primary.copy(
+                                                        alpha = if (glass.isDark) 0.24f else 0.14f
+                                                    )
+                                                )
+                                                .border(
+                                                    width = 1.dp,
+                                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                                                    shape = CircleShape
+                                                ),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
@@ -222,6 +241,7 @@ fun HomeScreen(
                                     Text(
                                         text = task.title,
                                         style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -270,11 +290,12 @@ fun HomeScreen(
         } else {
             if (daily.pendingCount == 0 && daily.totalCount > 0) {
                 item(key = "all_done_banner") {
-                    Surface(
+                    LiquidGlassSurface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        color = SemanticSuccess.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, SemanticSuccess.copy(alpha = 0.35f))
+                        shape = RoundedCornerShape(22.dp),
+                        accentBorderColor = SemanticSuccess,
+                        tintOverlay = SemanticSuccess.copy(alpha = if (glass.isDark) 0.16f else 0.12f),
+                        shadowElevation = 6.dp
                     ) {
                         Row(
                             modifier = Modifier.padding(14.dp),
@@ -319,9 +340,8 @@ fun HomeScreen(
     }
 
     pendingDeleteTask?.let { taskToDelete ->
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { pendingDeleteTask = null },
-            shape = RoundedCornerShape(26.dp),
             title = { Text(stringResource(R.string.editor_delete_confirm_title)) },
             text = {
                 Text(stringResource(R.string.editor_delete_confirm_body, taskToDelete.title))
@@ -332,6 +352,7 @@ fun HomeScreen(
                         onDeleteTask(taskToDelete.id)
                         pendingDeleteTask = null
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.action_delete))
@@ -355,6 +376,7 @@ private fun DailyProgressHeroCard(
     completionPercent: Int,
     isPersian: Boolean
 ) {
+    val glass = LocalLiquidGlassTokens.current
     val animatedProgress by animateFloatAsState(
         targetValue = completionRatio.coerceIn(0f, 1f),
         animationSpec = spring(
@@ -364,12 +386,11 @@ private fun DailyProgressHeroCard(
         label = "dailyProgressArc"
     )
 
-    Surface(
+    LiquidGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
-        tonalElevation = 2.dp
+        elevated = true,
+        shadowElevation = 14.dp
     ) {
         Box(
             modifier = Modifier
@@ -377,7 +398,7 @@ private fun DailyProgressHeroCard(
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                            PlantiPrimary.copy(alpha = if (glass.isDark) 0.16f else 0.11f),
                             Color.Transparent
                         )
                     )
@@ -417,12 +438,16 @@ private fun DailyProgressHeroCard(
                         }
                     }
 
-                    // Animated circular progress ring
+                    // Animated circular progress ring inside frosted glass well
                     Box(
-                        modifier = Modifier.size(92.dp),
+                        modifier = Modifier.size(94.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        val trackColor = if (glass.isDark) {
+                            Color.White.copy(alpha = 0.11f)
+                        } else {
+                            Color.Black.copy(alpha = 0.08f)
+                        }
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val strokeWidth = 10.dp.toPx()
                             val inset = strokeWidth / 2f
@@ -438,7 +463,7 @@ private fun DailyProgressHeroCard(
                             )
                             drawArc(
                                 brush = Brush.sweepGradient(
-                                    listOf(PlantiPrimary, PlantiPrimaryDark, PlantiPrimary)
+                                    listOf(PlantiPrimary, PlantiPrimaryLight, PlantiPrimaryDark, PlantiPrimary)
                                 ),
                                 startAngle = -90f,
                                 sweepAngle = 360f * animatedProgress,
@@ -457,7 +482,7 @@ private fun DailyProgressHeroCard(
                     }
                 }
 
-                // Total / Completed / Pending counters
+                // Total / Completed / Pending glass KPI pills
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -493,15 +518,17 @@ private fun HeroMetricPill(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+    val glass = LocalLiquidGlassTokens.current
+    val shape = RoundedCornerShape(18.dp)
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(glass.surfaceSubtle)
+            .border(width = 1.dp, brush = glass.glossyBorderBrush(), shape = shape)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleLarge,
@@ -550,21 +577,23 @@ private fun HomeScreenPreview() {
         )
     )
     PlantiTheme(themeMode = AppThemeMode.DARK, language = AppLanguage.ENGLISH) {
-        HomeScreen(
-            state = PlantiUiState(
-                isLoading = false,
-                todayEpochDay = today,
-                allTasks = sampleTasks,
-                todayTasks = sampleTasks,
-                upcomingReminders = listOf(sampleTasks.first()),
-                categories = cats,
-                statistics = StatisticsCalculator.calculate(sampleTasks, cats, today)
-            ),
-            onQuickAddTask = {},
-            onEditTask = {},
-            onToggleComplete = {},
-            onDeleteTask = {},
-            onSeeAllTasks = {}
-        )
+        PlantiAmbientGlassBackground {
+            HomeScreen(
+                state = PlantiUiState(
+                    isLoading = false,
+                    todayEpochDay = today,
+                    allTasks = sampleTasks,
+                    todayTasks = sampleTasks,
+                    upcomingReminders = listOf(sampleTasks.first()),
+                    categories = cats,
+                    statistics = StatisticsCalculator.calculate(sampleTasks, cats, today)
+                ),
+                onQuickAddTask = {},
+                onEditTask = {},
+                onToggleComplete = {},
+                onDeleteTask = {},
+                onSeeAllTasks = {}
+            )
+        }
     }
 }

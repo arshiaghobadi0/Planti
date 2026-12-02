@@ -100,10 +100,11 @@ fun PlantiLogoBadge(
     contentDescriptionText: String = "Planti logo",
     modifier: Modifier = Modifier
 ) {
+    val shape = RoundedCornerShape(size * 0.28f)
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(size * 0.28f))
+            .clip(shape)
             .background(
                 Brush.linearGradient(
                     colors = listOf(PlantiPrimary, PlantiPrimaryDark)
@@ -112,6 +113,14 @@ fun PlantiLogoBadge(
             .semantics { contentDescription = contentDescriptionText },
         contentAlignment = Alignment.Center
     ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            drawRect(
+                brush = Brush.verticalGradient(
+                    0f to Color.White.copy(alpha = 0.34f),
+                    0.45f to Color.Transparent
+                )
+            )
+        }
         Canvas(modifier = Modifier.size(size * 0.56f)) {
             val w = this.size.width
             val h = this.size.height

@@ -2,16 +2,20 @@ package com.arshiaexplains.planti.ui.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,7 +28,6 @@ import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -50,11 +54,15 @@ import com.arshiaexplains.planti.data.local.entity.TaskEntity
 import com.arshiaexplains.planti.data.local.entity.TaskPriority
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.domain.logic.StatisticsCalculator
+import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiEmptyStateCard
 import com.arshiaexplains.planti.ui.components.SectionSurfaceCard
 import com.arshiaexplains.planti.ui.components.resolveDisplayName
 import com.arshiaexplains.planti.ui.components.semanticColor
+import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
 import com.arshiaexplains.planti.ui.theme.PlantiPrimary
+import com.arshiaexplains.planti.ui.theme.PlantiPrimaryDark
+import com.arshiaexplains.planti.ui.theme.PlantiPrimaryLight
 import com.arshiaexplains.planti.ui.theme.PlantiTheme
 import com.arshiaexplains.planti.ui.theme.SemanticSuccess
 import com.arshiaexplains.planti.ui.theme.parseHexColorOrDefault
@@ -67,20 +75,29 @@ fun StatisticsScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val glass = LocalLiquidGlassTokens.current
     val isPersian = state.settings.language.isPersian
     val stats = state.statistics
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val glassTrack = if (glass.isDark) Color.White.copy(alpha = 0.11f) else Color.Black.copy(alpha = 0.08f)
 
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
             .testTag("statistics_screen"),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(
+            start = 18.dp,
+            end = 18.dp,
+            top = 12.dp,
+            bottom = 112.dp + navBottom
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "stats_header") {
             Text(
                 text = stringResource(R.string.stats_title),
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground
             )
         }
 
@@ -101,7 +118,7 @@ fun StatisticsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    SectionSurfaceCard(modifier = Modifier.weight(1f)) {
+                    SectionSurfaceCard(modifier = Modifier.weight(1f), elevated = true) {
                         Text(
                             text = stringResource(R.string.stats_daily_completion),
                             style = MaterialTheme.typography.labelLarge,
@@ -121,7 +138,7 @@ fun StatisticsScreen(
                         )
                     }
 
-                    SectionSurfaceCard(modifier = Modifier.weight(1f)) {
+                    SectionSurfaceCard(modifier = Modifier.weight(1f), elevated = true) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Rounded.LocalFireDepartment,
@@ -157,10 +174,11 @@ fun StatisticsScreen(
 
             // Completed vs Pending Donut Chart
             item(key = "completed_vs_pending") {
-                SectionSurfaceCard {
+                SectionSurfaceCard(elevated = true) {
                     Text(
                         text = stringResource(R.string.stats_completed_vs_pending),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(
@@ -179,7 +197,7 @@ fun StatisticsScreen(
                                 val inset = stroke / 2f
                                 val arcSize = Size(size.width - stroke, size.height - stroke)
                                 drawArc(
-                                    color = pendingColor.copy(alpha = 0.28f),
+                                    color = pendingColor.copy(alpha = if (glass.isDark) 0.28f else 0.22f),
                                     startAngle = 0f,
                                     sweepAngle = 360f,
                                     useCenter = false,
@@ -200,7 +218,8 @@ fun StatisticsScreen(
                             Text(
                                 text = PlantiCalendarEngine.formatPercent(stats.overallCompletionPercent, isPersian),
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
 
@@ -228,7 +247,7 @@ fun StatisticsScreen(
                 }
             }
 
-            // Weekly Progress (7 Days) Bar Chart
+            // Weekly Progress (7 Days) Glass Bar Chart
             item(key = "weekly_progress") {
                 SectionSurfaceCard {
                     Row(
@@ -239,7 +258,8 @@ fun StatisticsScreen(
                         Text(
                             text = stringResource(R.string.stats_weekly_progress),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = PlantiCalendarEngine.formatPercent(stats.weeklyCompletionPercent, isPersian),
@@ -252,7 +272,7 @@ fun StatisticsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(130.dp),
+                            .height(132.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.Bottom
                     ) {
@@ -274,18 +294,22 @@ fun StatisticsScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .width(20.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+                                        .clip(RoundedCornerShape(9.dp))
+                                        .background(glassTrack)
+                                        .border(0.75.dp, glass.borderMid, RoundedCornerShape(9.dp)),
                                     contentAlignment = Alignment.BottomCenter
                                 ) {
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .fillMaxHeight(point.ratio.coerceIn(0.06f, 1f))
-                                            .clip(RoundedCornerShape(8.dp))
+                                            .clip(RoundedCornerShape(9.dp))
                                             .background(
-                                                if (point.completedCount > 0) PlantiPrimary
-                                                else MaterialTheme.colorScheme.outlineVariant
+                                                if (point.completedCount > 0) {
+                                                    Brush.verticalGradient(listOf(PlantiPrimaryLight, PlantiPrimary, PlantiPrimaryDark))
+                                                } else {
+                                                    Brush.verticalGradient(listOf(glass.borderMid, glass.borderBottomEnd))
+                                                }
                                             )
                                     )
                                 }
@@ -293,6 +317,7 @@ fun StatisticsScreen(
                                 Text(
                                     text = PlantiCalendarEngine.formatWeekdayShort(point.epochDay, isPersian),
                                     style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     textAlign = TextAlign.Center
                                 )
@@ -313,7 +338,8 @@ fun StatisticsScreen(
                         Text(
                             text = stringResource(R.string.stats_monthly_progress),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = PlantiCalendarEngine.formatPercent(stats.monthlyCompletionPercent, isPersian),
@@ -338,7 +364,8 @@ fun StatisticsScreen(
                                     Text(
                                         text = "${PlantiCalendarEngine.formatNumber(bucket.completedCount, isPersian)}/${PlantiCalendarEngine.formatNumber(bucket.totalCount, isPersian)}",
                                         style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
@@ -349,7 +376,7 @@ fun StatisticsScreen(
                                         .height(8.dp)
                                         .clip(CircleShape),
                                     color = PlantiPrimary,
-                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                    trackColor = glassTrack
                                 )
                             }
                         }
@@ -364,7 +391,8 @@ fun StatisticsScreen(
                         Text(
                             text = stringResource(R.string.stats_category_distribution),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -378,7 +406,8 @@ fun StatisticsScreen(
                                         Text(
                                             text = item.category.resolveDisplayName(context),
                                             style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.Medium
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             text = "${PlantiCalendarEngine.formatNumber(item.completedCount, isPersian)}/${PlantiCalendarEngine.formatNumber(item.totalCount, isPersian)}",
@@ -394,7 +423,7 @@ fun StatisticsScreen(
                                             .height(8.dp)
                                             .clip(CircleShape),
                                         color = color,
-                                        trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                        trackColor = glassTrack
                                     )
                                 }
                             }
@@ -409,7 +438,8 @@ fun StatisticsScreen(
                     Text(
                         text = stringResource(R.string.stats_priority_distribution),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -427,7 +457,8 @@ fun StatisticsScreen(
                                     Text(
                                         text = label,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.Medium,
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
                                         text = PlantiCalendarEngine.formatNumber(pStat.totalCount, isPersian),
@@ -443,7 +474,7 @@ fun StatisticsScreen(
                                         .height(8.dp)
                                         .clip(CircleShape),
                                     color = pStat.priority.semanticColor(),
-                                    trackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                    trackColor = glassTrack
                                 )
                             }
                         }
@@ -458,37 +489,38 @@ fun StatisticsScreen(
                         Text(
                             text = stringResource(R.string.stats_productivity_history),
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             stats.productivityHistory.take(7).forEach { row ->
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow
+                                val rowShape = RoundedCornerShape(15.dp)
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(rowShape)
+                                        .background(glass.surfaceSubtle)
+                                        .border(0.8.dp, glass.borderMid, rowShape)
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(horizontal = 14.dp, vertical = 10.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = PlantiCalendarEngine.formatShortDate(row.epochDay, isPersian),
-                                            style = MaterialTheme.typography.titleSmall,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = stringResource(
-                                                R.string.stats_history_row_format,
-                                                PlantiCalendarEngine.formatNumber(row.completedCount, isPersian),
-                                                PlantiCalendarEngine.formatNumber(row.scheduledCount, isPersian)
-                                            ),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
+                                    Text(
+                                        text = PlantiCalendarEngine.formatShortDate(row.epochDay, isPersian),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            R.string.stats_history_row_format,
+                                            PlantiCalendarEngine.formatNumber(row.completedCount, isPersian),
+                                            PlantiCalendarEngine.formatNumber(row.scheduledCount, isPersian)
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
                                 }
                             }
                         }
@@ -523,7 +555,8 @@ private fun DonutLegendRow(color: Color, label: String, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
         )
     }
 }
@@ -539,15 +572,17 @@ private fun StatisticsPreview() {
         TaskEntity(id = 3, title = "Write unit tests", startEpochDay = today, dueEpochDay = today, categoryId = 2L, priority = TaskPriority.HIGH, isCompleted = false)
     )
     PlantiTheme(themeMode = AppThemeMode.DARK, language = AppLanguage.ENGLISH) {
-        StatisticsScreen(
-            state = PlantiUiState(
-                isLoading = false,
-                todayEpochDay = today,
-                allTasks = sampleTasks,
-                categories = cats,
-                statistics = StatisticsCalculator.calculate(sampleTasks, cats, today)
-            ),
-            onAddTask = {}
-        )
+        PlantiAmbientGlassBackground {
+            StatisticsScreen(
+                state = PlantiUiState(
+                    isLoading = false,
+                    todayEpochDay = today,
+                    allTasks = sampleTasks,
+                    categories = cats,
+                    statistics = StatisticsCalculator.calculate(sampleTasks, cats, today)
+                ),
+                onAddTask = {}
+            )
+        }
     }
 }

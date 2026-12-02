@@ -176,6 +176,8 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_glass_effects">Reduced Glass Effects</string>
+    <string name="settings_glass_effects_subtitle">Lower blur and transparency for older devices or battery saving</string>
 
     <string name="settings_biometric_lock">Biometric App Lock</string>
     <string name="settings_biometric_subtitle">Require fingerprint, biometrics, or device PIN to open Planti</string>

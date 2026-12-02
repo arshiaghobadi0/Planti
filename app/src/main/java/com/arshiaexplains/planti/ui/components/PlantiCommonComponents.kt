@@ -1,6 +1,9 @@
 package com.arshiaexplains.planti.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,13 +33,12 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -50,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -65,23 +68,26 @@ import com.arshiaexplains.planti.data.local.entity.RecurrenceType
 import com.arshiaexplains.planti.data.local.entity.TaskEntity
 import com.arshiaexplains.planti.data.local.entity.TaskPriority
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
+import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
 import com.arshiaexplains.planti.ui.theme.SemanticDanger
 import com.arshiaexplains.planti.ui.theme.parseHexColorOrDefault
 
 @Composable
 fun SectionSurfaceCard(
     modifier: Modifier = Modifier,
+    elevated: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Surface(
+    LiquidGlassSurface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 1.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f))
+        shape = RoundedCornerShape(26.dp),
+        elevated = elevated,
+        shadowElevation = if (elevated) 12.dp else 8.dp
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
             content = content
         )
     }
@@ -96,11 +102,11 @@ fun PlantiEmptyStateCard(
     onAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    val glass = LocalLiquidGlassTokens.current
+    LiquidGlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+        shadowElevation = 7.dp
     ) {
         Column(
             modifier = Modifier
@@ -110,9 +116,14 @@ fun PlantiEmptyStateCard(
         ) {
             Box(
                 modifier = Modifier
-                    .size(64.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
+                    .size(66.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = if (glass.isDark) 0.22f else 0.14f))
+                    .border(
+                        width = 1.dp,
+                        brush = glass.glossyBorderBrush(accent = MaterialTheme.colorScheme.primary),
+                        shape = RoundedCornerShape(22.dp)
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -162,37 +173,39 @@ fun TaskListCard(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val glass = LocalLiquidGlassTokens.current
     val accentColor = parseHexColorOrDefault(
         task.customColorHex ?: category?.colorHex,
         MaterialTheme.colorScheme.primary
     )
     val isOverdue = !task.isCompleted && task.dueEpochDay < todayEpochDay
     val checkBg by animateColorAsState(
-        targetValue = if (task.isCompleted) accentColor else Color.Transparent,
+        targetValue = if (task.isCompleted) accentColor else glass.surfaceSubtle,
         label = "taskCheckBg"
     )
-    val cardBg = if (task.isCompleted) {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
-    }
+    val checkScale by animateFloatAsState(
+        targetValue = if (task.isCompleted) 1.05f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "taskCheckScale"
+    )
 
-    Surface(
+    LiquidGlassInteractiveCard(
+        onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .testTag("task_card_${task.id}")
-            .clip(RoundedCornerShape(22.dp))
-            .clickable(onClick = onClick),
+            .testTag("task_card_${task.id}"),
         shape = RoundedCornerShape(22.dp),
-        color = cardBg,
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (isOverdue) {
-                SemanticDanger.copy(alpha = 0.45f)
-            } else {
-                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-            }
-        )
+        elevated = !task.isCompleted,
+        shadowElevation = if (task.isCompleted) 3.dp else 8.dp,
+        accentBorderColor = if (isOverdue) SemanticDanger else null,
+        tintOverlay = if (task.isCompleted) {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = if (glass.isDark) 0.04f else 0.03f)
+        } else {
+            Color.Transparent
+        }
     ) {
         Row(
             modifier = Modifier
@@ -200,14 +213,14 @@ fun TaskListCard(
                 .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.Top
         ) {
-            // Color accent pill strip
+            // Subtle glass accent indicator strip (no harsh orange glow)
             Box(
                 modifier = Modifier
                     .padding(top = 8.dp)
                     .width(4.dp)
                     .height(40.dp)
                     .clip(CircleShape)
-                    .background(accentColor.copy(alpha = if (task.isCompleted) 0.4f else 1f))
+                    .background(accentColor.copy(alpha = if (task.isCompleted) 0.35f else 0.92f))
             )
 
             Spacer(modifier = Modifier.width(6.dp))
@@ -224,11 +237,19 @@ fun TaskListCard(
                 Box(
                     modifier = Modifier
                         .size(26.dp)
+                        .graphicsLayer {
+                            scaleX = checkScale
+                            scaleY = checkScale
+                        }
                         .clip(CircleShape)
                         .background(checkBg)
                         .border(
-                            width = 2.dp,
-                            color = if (task.isCompleted) accentColor else MaterialTheme.colorScheme.outline,
+                            width = if (task.isCompleted) 1.5.dp else 1.8.dp,
+                            color = if (task.isCompleted) {
+                                Color.White.copy(alpha = 0.55f)
+                            } else {
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.85f)
+                            },
                             shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -283,10 +304,11 @@ fun TaskListCard(
                         label = PlantiCalendarEngine.formatShortDate(task.dueEpochDay, isPersian),
                         tint = if (isOverdue) SemanticDanger else MaterialTheme.colorScheme.onSurfaceVariant,
                         containerColor = if (isOverdue) {
-                            SemanticDanger.copy(alpha = 0.12f)
+                            SemanticDanger.copy(alpha = 0.14f)
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        }
+                            glass.surfaceSubtle
+                        },
+                        borderColor = if (isOverdue) SemanticDanger.copy(alpha = 0.35f) else glass.borderMid
                     )
 
                     // Start time badge
@@ -295,7 +317,8 @@ fun TaskListCard(
                             icon = Icons.Rounded.Schedule,
                             label = PlantiCalendarEngine.formatTime(startMin, isPersian),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = glass.surfaceSubtle,
+                            borderColor = glass.borderMid
                         )
                     }
 
@@ -305,7 +328,8 @@ fun TaskListCard(
                             icon = Icons.Rounded.Alarm,
                             label = PlantiCalendarEngine.formatTime(task.reminderTimeMinutes, isPersian),
                             tint = MaterialTheme.colorScheme.primary,
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = if (glass.isDark) 0.22f else 0.13f),
+                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)
                         )
                     }
 
@@ -320,7 +344,8 @@ fun TaskListCard(
                         icon = null,
                         label = pLabel,
                         tint = pColor,
-                        containerColor = pColor.copy(alpha = 0.14f)
+                        containerColor = pColor.copy(alpha = if (glass.isDark) 0.20f else 0.13f),
+                        borderColor = pColor.copy(alpha = 0.32f)
                     )
 
                     // Category badge
@@ -330,7 +355,8 @@ fun TaskListCard(
                             icon = CategoryIconCatalog.iconFor(category.iconKey),
                             label = category.resolveDisplayName(context),
                             tint = catColor,
-                            containerColor = catColor.copy(alpha = 0.13f)
+                            containerColor = catColor.copy(alpha = if (glass.isDark) 0.20f else 0.12f),
+                            borderColor = catColor.copy(alpha = 0.30f)
                         )
                     }
 
@@ -346,7 +372,8 @@ fun TaskListCard(
                             icon = Icons.Rounded.Repeat,
                             label = recLabel,
                             tint = MaterialTheme.colorScheme.secondary,
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f)
+                            containerColor = glass.surfaceSubtle,
+                            borderColor = glass.borderMid
                         )
                     }
                 }
@@ -371,12 +398,21 @@ fun MetaPill(
     icon: ImageVector?,
     label: String,
     tint: Color,
-    containerColor: Color
+    containerColor: Color,
+    borderColor: Color = Color.Transparent
 ) {
+    val shape = RoundedCornerShape(10.dp)
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(shape)
             .background(containerColor)
+            .then(
+                if (borderColor != Color.Transparent) {
+                    Modifier.border(width = 0.75.dp, color = borderColor, shape = shape)
+                } else {
+                    Modifier
+                }
+            )
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -399,7 +435,7 @@ fun MetaPill(
 }
 
 /**
- * Native bilingual Jalali (Persian) / Gregorian (English) date picker dialog.
+ * Native bilingual Jalali (Persian) / Gregorian (English) date picker dialog in Liquid Glass style.
  */
 @Composable
 fun PlantiDatePickerDialog(
@@ -408,6 +444,7 @@ fun PlantiDatePickerDialog(
     onDismiss: () -> Unit,
     onDateSelected: (Long) -> Unit
 ) {
+    val glass = LocalLiquidGlassTokens.current
     val initialYearMonth = remember(initialEpochDay, isPersian) {
         PlantiCalendarEngine.yearMonthOf(initialEpochDay, isPersian)
     }
@@ -421,9 +458,8 @@ fun PlantiDatePickerDialog(
     }
     val headers = remember(isPersian) { PlantiCalendarEngine.weekdayHeaders(isPersian) }
 
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
         title = {
             Column {
                 Text(
@@ -434,7 +470,8 @@ fun PlantiDatePickerDialog(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = PlantiCalendarEngine.formatFullDate(selectedEpochDay, isPersian),
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         },
@@ -460,7 +497,8 @@ fun PlantiDatePickerDialog(
                     Text(
                         text = PlantiCalendarEngine.formatMonthYear(displayYear, displayMonth, isPersian),
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     IconButton(
                         onClick = {
@@ -495,6 +533,8 @@ fun PlantiDatePickerDialog(
                 cells.chunked(7).forEach { week ->
                     Row(modifier = Modifier.fillMaxWidth()) {
                         week.forEach { dayEpoch ->
+                            val isSelected = dayEpoch == selectedEpochDay
+                            val isToday = dayEpoch == todayEpoch
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
@@ -504,10 +544,19 @@ fun PlantiDatePickerDialog(
                                     .background(
                                         when {
                                             dayEpoch == null -> Color.Transparent
-                                            dayEpoch == selectedEpochDay -> MaterialTheme.colorScheme.primary
-                                            dayEpoch == todayEpoch -> MaterialTheme.colorScheme.primaryContainer
+                                            isSelected -> MaterialTheme.colorScheme.primary
+                                            isToday -> MaterialTheme.colorScheme.primary.copy(alpha = if (glass.isDark) 0.22f else 0.16f)
                                             else -> Color.Transparent
                                         }
+                                    )
+                                    .then(
+                                        if (isToday && !isSelected) {
+                                            Modifier.border(
+                                                width = 1.dp,
+                                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                                                shape = CircleShape
+                                            )
+                                        } else Modifier
                                     )
                                     .clickable(enabled = dayEpoch != null) {
                                         if (dayEpoch != null) selectedEpochDay = dayEpoch
@@ -519,14 +568,14 @@ fun PlantiDatePickerDialog(
                                     Text(
                                         text = PlantiCalendarEngine.formatNumber(dayNum, isPersian),
                                         style = MaterialTheme.typography.bodySmall,
-                                        fontWeight = if (dayEpoch == selectedEpochDay || dayEpoch == todayEpoch) {
+                                        fontWeight = if (isSelected || isToday) {
                                             FontWeight.Bold
                                         } else {
                                             FontWeight.Normal
                                         },
                                         color = when {
-                                            dayEpoch == selectedEpochDay -> MaterialTheme.colorScheme.onPrimary
-                                            dayEpoch == todayEpoch -> MaterialTheme.colorScheme.primary
+                                            isSelected -> Color.White
+                                            isToday -> MaterialTheme.colorScheme.primary
                                             else -> MaterialTheme.colorScheme.onSurface
                                         }
                                     )
@@ -538,7 +587,10 @@ fun PlantiDatePickerDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onDateSelected(selectedEpochDay) }) {
+            Button(
+                onClick = { onDateSelected(selectedEpochDay) },
+                shape = RoundedCornerShape(14.dp)
+            ) {
                 Text(stringResource(R.string.action_confirm))
             }
         },
@@ -551,7 +603,7 @@ fun PlantiDatePickerDialog(
 }
 
 /**
- * Clean bilingual 24-hour time picker dialog with quick preset chips.
+ * Clean bilingual 24-hour time picker dialog with Liquid Glass surfaces and preset chips.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -561,12 +613,12 @@ fun PlantiTimePickerDialog(
     onDismiss: () -> Unit,
     onTimeSelected: (Int) -> Unit
 ) {
+    val glass = LocalLiquidGlassTokens.current
     var hour by remember { mutableIntStateOf((initialMinutes.coerceIn(0, 1439)) / 60) }
     var minute by remember { mutableIntStateOf((initialMinutes.coerceIn(0, 1439)) % 60) }
 
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
         title = { Text(stringResource(R.string.picker_select_time)) },
         text = {
             Column(
@@ -591,7 +643,11 @@ fun PlantiTimePickerDialog(
                         onIncrement = { hour = (hour + 1) % 24 },
                         onDecrement = { hour = (hour + 23) % 24 }
                     )
-                    Text(":", style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        text = ":",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                     TimeStepperColumn(
                         label = stringResource(R.string.picker_minute),
                         valueText = PlantiCalendarEngine.localizeDigits(minute.toString().padStart(2, '0'), isPersian),
@@ -611,14 +667,22 @@ fun PlantiTimePickerDialog(
                                 hour = preset / 60
                                 minute = preset % 60
                             },
-                            label = { Text(PlantiCalendarEngine.formatTime(preset, isPersian)) }
+                            label = { Text(PlantiCalendarEngine.formatTime(preset, isPersian)) },
+                            colors = AssistChipDefaults.assistChipColors(
+                                containerColor = glass.surfaceChipUnselected,
+                                labelColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            border = BorderStroke(1.dp, glass.borderMid)
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onTimeSelected(hour * 60 + minute) }) {
+            Button(
+                onClick = { onTimeSelected(hour * 60 + minute) },
+                shape = RoundedCornerShape(14.dp)
+            ) {
                 Text(stringResource(R.string.action_confirm))
             }
         },
@@ -644,9 +708,9 @@ private fun TimeStepperColumn(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(6.dp))
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer
+        LiquidGlassSurface(
+            shape = RoundedCornerShape(18.dp),
+            shadowElevation = 4.dp
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -658,7 +722,8 @@ private fun TimeStepperColumn(
                 Text(
                     text = valueText,
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 TextButton(onClick = onDecrement) {
                     Text("−", style = MaterialTheme.typography.titleLarge)

@@ -322,6 +322,12 @@ class PlantiViewModel(
         }
     }
 
+    fun setReducedGlassEffects(reduced: Boolean) {
+        viewModelScope.launch {
+            preferences.setReducedGlassEffects(reduced)
+        }
+    }
+
     fun completeOnboarding() {
         viewModelScope.launch {
             preferences.setOnboardingCompleted(true)

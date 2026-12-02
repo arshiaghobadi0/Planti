@@ -31,7 +31,8 @@ data class UserSettings(
     val autoLockTimeoutMinutes: Int = 1,
     val remindersGloballyEnabled: Boolean = true,
     val defaultPriority: TaskPriority = TaskPriority.MEDIUM,
-    val lastBackgroundEpochMillis: Long = 0L
+    val lastBackgroundEpochMillis: Long = 0L,
+    val reducedGlassEffects: Boolean = false
 )
 
 class PlantiPreferences(
@@ -48,6 +49,7 @@ class PlantiPreferences(
         val REMINDERS_GLOBALLY_ENABLED = booleanPreferencesKey("reminders_globally_enabled")
         val DEFAULT_PRIORITY = stringPreferencesKey("default_priority")
         val LAST_BACKGROUND_EPOCH_MILLIS = longPreferencesKey("last_background_epoch_millis")
+        val REDUCED_GLASS_EFFECTS = booleanPreferencesKey("reduced_glass_effects")
     }
 
     val settingsFlow: Flow<UserSettings> = dataStore.data
@@ -67,7 +69,8 @@ class PlantiPreferences(
                 autoLockTimeoutMinutes = (prefs[Keys.AUTO_LOCK_TIMEOUT_MINUTES] ?: 1).coerceIn(0, 60),
                 remindersGloballyEnabled = prefs[Keys.REMINDERS_GLOBALLY_ENABLED] ?: true,
                 defaultPriority = TaskPriority.fromNameOrDefault(prefs[Keys.DEFAULT_PRIORITY]),
-                lastBackgroundEpochMillis = prefs[Keys.LAST_BACKGROUND_EPOCH_MILLIS] ?: 0L
+                lastBackgroundEpochMillis = prefs[Keys.LAST_BACKGROUND_EPOCH_MILLIS] ?: 0L,
+                reducedGlassEffects = prefs[Keys.REDUCED_GLASS_EFFECTS] ?: false
             )
         }
 
@@ -103,5 +106,9 @@ class PlantiPreferences(
 
     suspend fun setLastBackgroundEpochMillis(timestamp: Long) {
         dataStore.edit { it[Keys.LAST_BACKGROUND_EPOCH_MILLIS] = timestamp }
+    }
+
+    suspend fun setReducedGlassEffects(reduced: Boolean) {
+        dataStore.edit { it[Keys.REDUCED_GLASS_EFFECTS] = reduced }
     }
 }

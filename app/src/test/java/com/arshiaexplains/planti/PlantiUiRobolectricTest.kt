@@ -21,6 +21,7 @@ import com.arshiaexplains.planti.data.preferences.PlantiPreferences
 import com.arshiaexplains.planti.data.repository.PlantiRepository
 import com.arshiaexplains.planti.security.BiometricAvailability
 import com.arshiaexplains.planti.ui.PlantiApp
+import com.arshiaexplains.planti.ui.theme.LiquidGlassTokens
 import com.arshiaexplains.planti.ui.viewmodel.PlantiViewModel
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -38,7 +40,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36])
+@Config(sdk = [36], qualifiers = "w411dp-h891dp-xxhdpi")
 class PlantiUiRobolectricTest {
 
     @get:Rule
@@ -119,7 +121,7 @@ class PlantiUiRobolectricTest {
     }
 
     @Test
-    fun `language switching and theme switching update settings and localized UI`() {
+    fun `language switching, theme switching, and reduced glass toggle update settings and UI`() {
         launchPlantiApp()
 
         composeTestRule.onNodeWithTag("nav_settings").performClick()
@@ -144,7 +146,26 @@ class PlantiUiRobolectricTest {
         }
         assertEquals(AppThemeMode.DARK, viewModel.uiState.value.settings.themeMode)
 
-        // Switch back to English and Light
+        // Toggle Reduced Glass Effects ON in Dark mode
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_reduced_glass_switch"))
+        composeTestRule.onNodeWithTag("settings_reduced_glass_switch").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            viewModel.uiState.value.settings.reducedGlassEffects
+        }
+        assertTrue(viewModel.uiState.value.settings.reducedGlassEffects)
+
+        // Toggle Reduced Glass Effects back OFF and restore English + Light
+        composeTestRule.onNodeWithTag("settings_reduced_glass_switch").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            !viewModel.uiState.value.settings.reducedGlassEffects
+        }
+        assertFalse(viewModel.uiState.value.settings.reducedGlassEffects)
+
+        composeTestRule.onNodeWithTag("settings_screen")
+            .performScrollToNode(androidx.compose.ui.test.hasTestTag("settings_lang_en"))
         composeTestRule.onNodeWithTag("settings_lang_en").performClick()
         composeTestRule.onNodeWithTag("settings_theme_light").performClick()
         composeTestRule.waitUntil(timeoutMillis = 5_000) {
@@ -157,10 +178,10 @@ class PlantiUiRobolectricTest {
     }
 
     @Test
-    fun `creating and completing a task updates UI and database`() {
+    fun `creating, completing, and deleting a task updates UI and database`() {
         launchPlantiApp()
 
-        // Open task editor via FAB
+        // Open task editor via 3D floating glass FAB
         composeTestRule.onNodeWithTag("fab_add_task").performClick()
         composeTestRule.waitForIdle()
 
@@ -184,5 +205,32 @@ class PlantiUiRobolectricTest {
             viewModel.uiState.value.allTasks.first { it.id == createdTask.id }.isCompleted
         }
         assertTrue(viewModel.uiState.value.allTasks.first { it.id == createdTask.id }.isCompleted)
+
+        // Trigger Liquid Glass delete confirmation dialog and confirm deletion
+        composeTestRule.onNodeWithTag("task_delete_${createdTask.id}").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithText("Delete").performClick()
+        composeTestRule.waitUntil(timeoutMillis = 5_000) {
+            viewModel.uiState.value.allTasks.none { it.id == createdTask.id }
+        }
+        assertTrue(viewModel.uiState.value.allTasks.none { it.id == createdTask.id })
+    }
+
+    @Test
+    fun `liquid glass tokens adapt opacity and hardware blur for light, dark, and reduced modes`() {
+        val lightFull = LiquidGlassTokens.resolve(isDark = false, reducedGlass = false)
+        val lightReduced = LiquidGlassTokens.resolve(isDark = false, reducedGlass = true)
+        val darkFull = LiquidGlassTokens.resolve(isDark = true, reducedGlass = false)
+        val darkReduced = LiquidGlassTokens.resolve(isDark = true, reducedGlass = true)
+
+        assertTrue(lightFull.supportsHardwareBlur)
+        assertFalse(lightReduced.supportsHardwareBlur)
+        assertTrue(darkFull.supportsHardwareBlur)
+        assertFalse(darkReduced.supportsHardwareBlur)
+
+        assertTrue(lightReduced.surfaceBaseTop.alpha > lightFull.surfaceBaseTop.alpha)
+        assertTrue(darkReduced.surfaceBaseTop.alpha > darkFull.surfaceBaseTop.alpha)
+        assertFalse(lightFull.isDark)
+        assertTrue(darkFull.isDark)
     }
 }

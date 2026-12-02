@@ -1,5 +1,8 @@
 package com.arshiaexplains.planti.ui.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -11,15 +14,24 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidedValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import com.arshiaexplains.planti.data.local.entity.AppLanguage
 import com.arshiaexplains.planti.data.local.entity.AppThemeMode
 import com.arshiaexplains.planti.util.LocaleContextHelper
+
+private tailrec fun Context.findActivityOrNull(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivityOrNull()
+    else -> null
+}
 
 private val PlantiLightColorScheme = lightColorScheme(
     primary = PlantiPrimary,
@@ -89,6 +101,7 @@ val PlantiExpressiveShapes = Shapes(
 fun PlantiTheme(
     themeMode: AppThemeMode = AppThemeMode.SYSTEM,
     language: AppLanguage = AppLanguage.ENGLISH,
+    reducedGlassEffects: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val isDark = when (themeMode) {
@@ -98,9 +111,21 @@ fun PlantiTheme(
     }
 
     val colorScheme = if (isDark) PlantiDarkColorScheme else PlantiLightColorScheme
+    val glassTokens = remember(isDark, reducedGlassEffects) {
+        LiquidGlassTokens.resolve(isDark = isDark, reducedGlass = reducedGlassEffects)
+    }
     val typography = remember(language) { plantiTypography(language.isPersian) }
     val layoutDirection = if (language.isPersian) LayoutDirection.Rtl else LayoutDirection.Ltr
     val baseContext = LocalContext.current
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = baseContext.findActivityOrNull()?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !isDark
+            controller.isAppearanceLightNavigationBars = !isDark
+        }
+    }
     val activityResultOwner = LocalActivityResultRegistryOwner.current
     val backPressedOwner = LocalOnBackPressedDispatcherOwner.current
     val localizedContext = remember(baseContext, language) {
@@ -110,6 +135,7 @@ fun PlantiTheme(
     val provided = buildList<ProvidedValue<*>> {
         add(LocalLayoutDirection provides layoutDirection)
         add(LocalContext provides localizedContext)
+        add(LocalLiquidGlassTokens provides glassTokens)
         if (activityResultOwner != null) {
             add(LocalActivityResultRegistryOwner provides activityResultOwner)
         }

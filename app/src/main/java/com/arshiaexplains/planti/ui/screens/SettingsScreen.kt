@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,9 +13,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -35,15 +40,12 @@ import androidx.compose.material.icons.rounded.Gavel
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Policy
 import androidx.compose.material.icons.rounded.Upload
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,8 +72,15 @@ import com.arshiaexplains.planti.data.local.entity.AppThemeMode
 import com.arshiaexplains.planti.data.local.entity.TaskPriority
 import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.security.BiometricAvailability
+import com.arshiaexplains.planti.ui.components.LiquidGlassDialog
+import com.arshiaexplains.planti.ui.components.LiquidGlassDivider
+import com.arshiaexplains.planti.ui.components.LiquidGlassInteractiveCard
+import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiLogoBadge
 import com.arshiaexplains.planti.ui.components.SectionSurfaceCard
+import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipBorder
+import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipColors
+import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
 import com.arshiaexplains.planti.ui.theme.PlantiTheme
 import com.arshiaexplains.planti.ui.theme.SemanticSuccess
 import com.arshiaexplains.planti.ui.viewmodel.PlantiUiState
@@ -84,6 +93,7 @@ fun SettingsScreen(
     canScheduleExactAlarms: Boolean,
     onSelectLanguage: (AppLanguage) -> Unit,
     onSelectTheme: (AppThemeMode) -> Unit,
+    onToggleReducedGlass: (Boolean) -> Unit,
     onToggleBiometricLock: (Boolean) -> Unit,
     onSelectAutoLockTimeout: (Int) -> Unit,
     onToggleRemindersGlobal: (Boolean) -> Unit,
@@ -99,6 +109,8 @@ fun SettingsScreen(
 ) {
     val settings = state.settings
     val isPersian = settings.language.isPersian
+    val glass = LocalLiquidGlassTokens.current
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     var showPrivacyDialog by remember { mutableStateOf(false) }
     var showLicensesDialog by remember { mutableStateOf(false) }
@@ -114,43 +126,56 @@ fun SettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .testTag("settings_screen"),
-        contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(
+            start = 18.dp,
+            end = 18.dp,
+            top = 12.dp,
+            bottom = 112.dp + navBottom
+        ),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item(key = "settings_title") {
             Text(
                 text = stringResource(R.string.settings_title),
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground
             )
         }
 
         // Section 1: Appearance & Language
         item(key = "sec_general") {
-            SectionSurfaceCard {
+            SectionSurfaceCard(elevated = true) {
                 SectionHeaderLabel(stringResource(R.string.settings_section_general))
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = stringResource(R.string.settings_language),
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val enSelected = settings.language == AppLanguage.ENGLISH
+                    val faSelected = settings.language == AppLanguage.PERSIAN
                     FilterChip(
-                        selected = settings.language == AppLanguage.ENGLISH,
+                        selected = enSelected,
                         onClick = { onSelectLanguage(AppLanguage.ENGLISH) },
                         label = { Text("English") },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(enSelected),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("settings_lang_en")
                     )
                     FilterChip(
-                        selected = settings.language == AppLanguage.PERSIAN,
+                        selected = faSelected,
                         onClick = { onSelectLanguage(AppLanguage.PERSIAN) },
                         label = { Text("فارسی") },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(faSelected),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("settings_lang_fa")
@@ -158,41 +183,86 @@ fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
                     text = stringResource(R.string.settings_theme),
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    val sysSel = settings.themeMode == AppThemeMode.SYSTEM
+                    val lightSel = settings.themeMode == AppThemeMode.LIGHT
+                    val darkSel = settings.themeMode == AppThemeMode.DARK
                     FilterChip(
-                        selected = settings.themeMode == AppThemeMode.SYSTEM,
+                        selected = sysSel,
                         onClick = { onSelectTheme(AppThemeMode.SYSTEM) },
                         label = { Text(stringResource(R.string.settings_theme_system)) },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(sysSel),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("settings_theme_system")
                     )
                     FilterChip(
-                        selected = settings.themeMode == AppThemeMode.LIGHT,
+                        selected = lightSel,
                         onClick = { onSelectTheme(AppThemeMode.LIGHT) },
                         label = { Text(stringResource(R.string.settings_theme_light)) },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(lightSel),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("settings_theme_light")
                     )
                     FilterChip(
-                        selected = settings.themeMode == AppThemeMode.DARK,
+                        selected = darkSel,
                         onClick = { onSelectTheme(AppThemeMode.DARK) },
                         label = { Text(stringResource(R.string.settings_theme_dark)) },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(darkSel),
                         modifier = Modifier
                             .weight(1f)
                             .testTag("settings_theme_dark")
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+                LiquidGlassDivider()
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Reduced Glass Effects Toggle for older devices & battery saving
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AutoAwesome,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_glass_effects),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_glass_effects_subtitle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Switch(
+                        checked = settings.reducedGlassEffects,
+                        onCheckedChange = onToggleReducedGlass,
+                        modifier = Modifier.testTag("settings_reduced_glass_switch")
                     )
                 }
             }
@@ -225,7 +295,8 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.settings_biometric_lock),
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = bioSubtitle,
@@ -263,17 +334,20 @@ fun SettingsScreen(
                                     PlantiCalendarEngine.formatNumber(mins, isPersian)
                                 )
                             }
+                            val selected = settings.autoLockTimeoutMinutes == mins
                             FilterChip(
-                                selected = settings.autoLockTimeoutMinutes == mins,
+                                selected = selected,
                                 onClick = { onSelectAutoLockTimeout(mins) },
-                                label = { Text(label, maxLines = 1) }
+                                label = { Text(label, maxLines = 1) },
+                                colors = liquidGlassFilterChipColors(),
+                                border = liquidGlassFilterChipBorder(selected)
                             )
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
                 SettingsActionRow(
                     icon = Icons.Rounded.Policy,
                     title = stringResource(R.string.settings_privacy_policy),
@@ -303,7 +377,8 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.settings_reminders_enable),
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
                             text = stringResource(R.string.settings_reminders_subtitle),
@@ -318,7 +393,7 @@ fun SettingsScreen(
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
 
                 SettingsActionRow(
                     icon = Icons.Rounded.Notifications,
@@ -338,7 +413,7 @@ fun SettingsScreen(
                     }
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
 
                 SettingsActionRow(
                     icon = Icons.Rounded.Alarm,
@@ -352,12 +427,13 @@ fun SettingsScreen(
                     onClick = onOpenExactAlarmSettings
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
                     text = stringResource(R.string.settings_default_priority),
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
@@ -369,21 +445,24 @@ fun SettingsScreen(
                         TaskPriority.MEDIUM to R.string.priority_medium,
                         TaskPriority.HIGH to R.string.priority_high
                     ).forEach { (priority, labelRes) ->
+                        val selected = settings.defaultPriority == priority
                         FilterChip(
-                            selected = settings.defaultPriority == priority,
+                            selected = selected,
                             onClick = { onSelectDefaultPriority(priority) },
                             label = { Text(stringResource(labelRes)) },
+                            colors = liquidGlassFilterChipColors(),
+                            border = liquidGlassFilterChipBorder(selected),
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
                 SettingsActionRow(
                     icon = Icons.Rounded.Category,
                     title = stringResource(R.string.settings_manage_categories),
-                    subtitle = "${PlantiCalendarEngine.formatNumber(state.categories.size, isPersian)}",
+                    subtitle = PlantiCalendarEngine.formatNumber(state.categories.size, isPersian),
                     onClick = onManageCategories
                 )
             }
@@ -403,7 +482,7 @@ fun SettingsScreen(
                     modifier = Modifier.testTag("settings_export_backup")
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
 
                 SettingsActionRow(
                     icon = Icons.Rounded.Download,
@@ -413,7 +492,7 @@ fun SettingsScreen(
                     modifier = Modifier.testTag("settings_import_backup")
                 )
 
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
 
                 SettingsActionRow(
                     icon = Icons.Rounded.DeleteForever,
@@ -443,13 +522,16 @@ fun SettingsScreen(
                         Text(
                             text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.height(4.dp))
+                        val badgeShape = RoundedCornerShape(10.dp)
                         Row(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                .clip(badgeShape)
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = if (glass.isDark) 0.22f else 0.14f))
+                                .border(0.8.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), badgeShape)
                                 .padding(horizontal = 8.dp, vertical = 3.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -484,7 +566,7 @@ fun SettingsScreen(
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                LiquidGlassDivider()
                 SettingsActionRow(
                     icon = Icons.Rounded.Gavel,
                     title = stringResource(R.string.settings_open_source_licenses),
@@ -514,9 +596,8 @@ fun SettingsScreen(
     }
 
     if (showDeleteAllConfirm) {
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showDeleteAllConfirm = false },
-            shape = RoundedCornerShape(26.dp),
             title = { Text(stringResource(R.string.settings_delete_all_confirm_title)) },
             text = { Text(stringResource(R.string.settings_delete_all_confirm_body)) },
             confirmButton = {
@@ -525,6 +606,7 @@ fun SettingsScreen(
                         onDeleteAllData()
                         showDeleteAllConfirm = false
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.action_delete))
@@ -548,9 +630,8 @@ fun RestoreBackupConfirmDialog(
 ) {
     var replaceExisting by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
         title = { Text(stringResource(R.string.backup_restore_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -582,6 +663,7 @@ fun RestoreBackupConfirmDialog(
         confirmButton = {
             Button(
                 onClick = { onConfirmRestore(replaceExisting) },
+                shape = RoundedCornerShape(14.dp),
                 colors = if (replaceExisting) {
                     ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 } else {
@@ -606,23 +688,34 @@ private fun RestoreModeOption(
     description: String,
     onClick: () -> Unit
 ) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
-        else MaterialTheme.colorScheme.surfaceContainerLow
+    val glass = LocalLiquidGlassTokens.current
+    LiquidGlassInteractiveCard(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        selected = selected,
+        shadowElevation = if (selected) 6.dp else 2.dp,
+        accentBorderColor = if (selected) MaterialTheme.colorScheme.primary else null,
+        tintOverlay = if (selected) {
+            MaterialTheme.colorScheme.primary.copy(alpha = if (glass.isDark) 0.14f else 0.08f)
+        } else {
+            Color.Transparent
+        }
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
             verticalAlignment = Alignment.Top
         ) {
             RadioButton(selected = selected, onClick = onClick)
             Spacer(modifier = Modifier.width(6.dp))
             Column {
-                Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
@@ -705,13 +798,16 @@ private fun LegalTextDialog(
     body: String,
     onDismiss: () -> Unit
 ) {
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
         icon = { Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
         title = { Text(title) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
                 Text(
                     text = body,
                     style = MaterialTheme.typography.bodyMedium,
@@ -731,24 +827,27 @@ private fun LegalTextDialog(
 @Composable
 private fun SettingsPreview() {
     PlantiTheme(themeMode = AppThemeMode.DARK, language = AppLanguage.ENGLISH) {
-        SettingsScreen(
-            state = PlantiUiState(isLoading = false),
-            biometricAvailability = BiometricAvailability.AVAILABLE,
-            hasNotificationPermission = true,
-            canScheduleExactAlarms = false,
-            onSelectLanguage = {},
-            onSelectTheme = {},
-            onToggleBiometricLock = {},
-            onSelectAutoLockTimeout = {},
-            onToggleRemindersGlobal = {},
-            onOpenNotificationSettings = {},
-            onOpenExactAlarmSettings = {},
-            onPermissionRefresh = {},
-            onSelectDefaultPriority = {},
-            onManageCategories = {},
-            onExportBackupClick = {},
-            onImportBackupClick = {},
-            onDeleteAllData = {}
-        )
+        PlantiAmbientGlassBackground {
+            SettingsScreen(
+                state = PlantiUiState(isLoading = false),
+                biometricAvailability = BiometricAvailability.AVAILABLE,
+                hasNotificationPermission = true,
+                canScheduleExactAlarms = false,
+                onSelectLanguage = {},
+                onSelectTheme = {},
+                onToggleReducedGlass = {},
+                onToggleBiometricLock = {},
+                onSelectAutoLockTimeout = {},
+                onToggleRemindersGlobal = {},
+                onOpenNotificationSettings = {},
+                onOpenExactAlarmSettings = {},
+                onPermissionRefresh = {},
+                onSelectDefaultPriority = {},
+                onManageCategories = {},
+                onExportBackupClick = {},
+                onImportBackupClick = {},
+                onDeleteAllData = {}
+            )
+        }
     }
 }

@@ -13,9 +13,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -39,8 +43,6 @@ import androidx.compose.material.icons.rounded.FilterListOff
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.automirrored.rounded.Sort
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -48,14 +50,12 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -87,13 +88,23 @@ import com.arshiaexplains.planti.domain.date.PlantiCalendarEngine
 import com.arshiaexplains.planti.domain.logic.CompletionFilter
 import com.arshiaexplains.planti.domain.logic.DateFilterScope
 import com.arshiaexplains.planti.domain.logic.TaskSortOption
+import com.arshiaexplains.planti.ui.components.ApplyNativeWindowBlur
 import com.arshiaexplains.planti.ui.components.CategoryIconCatalog
+import com.arshiaexplains.planti.ui.components.LiquidGlassDialog
+import com.arshiaexplains.planti.ui.components.LiquidGlassDivider
+import com.arshiaexplains.planti.ui.components.LiquidGlassInteractiveCard
+import com.arshiaexplains.planti.ui.components.LiquidGlassSurface
+import com.arshiaexplains.planti.ui.components.PlantiAmbientGlassBackground
 import com.arshiaexplains.planti.ui.components.PlantiColorPalette
 import com.arshiaexplains.planti.ui.components.PlantiDatePickerDialog
 import com.arshiaexplains.planti.ui.components.PlantiEmptyStateCard
 import com.arshiaexplains.planti.ui.components.PlantiTimePickerDialog
 import com.arshiaexplains.planti.ui.components.TaskListCard
+import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipBorder
+import com.arshiaexplains.planti.ui.components.liquidGlassFilterChipColors
+import com.arshiaexplains.planti.ui.components.liquidGlassTextFieldColors
 import com.arshiaexplains.planti.ui.components.resolveDisplayName
+import com.arshiaexplains.planti.ui.theme.LocalLiquidGlassTokens
 import com.arshiaexplains.planti.ui.theme.PlantiTheme
 import com.arshiaexplains.planti.ui.theme.parseHexColorOrDefault
 import com.arshiaexplains.planti.ui.viewmodel.PlantiUiState
@@ -116,7 +127,9 @@ fun TasksScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val glass = LocalLiquidGlassTokens.current
     val isPersian = state.settings.language.isPersian
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val categoryMap = remember(state.categories) { state.categories.associateBy { it.id } }
     var sortMenuExpanded by remember { mutableStateOf(false) }
     var pendingDeleteTask by remember { mutableStateOf<TaskEntity?>(null) }
@@ -143,16 +156,27 @@ fun TasksScreen(
         ) {
             Text(
                 text = stringResource(R.string.tasks_title),
-                style = MaterialTheme.typography.headlineLarge
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onBackground
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 FilledTonalButton(
                     onClick = onManageCategories,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = glass.surfaceChipUnselected,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    border = BorderStroke(1.dp, glass.borderMid),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     modifier = Modifier.testTag("manage_categories_button")
                 ) {
-                    Icon(Icons.Rounded.Category, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        imageVector = Icons.Rounded.Category,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(stringResource(R.string.tasks_manage_categories), style = MaterialTheme.typography.labelMedium)
                 }
@@ -160,16 +184,24 @@ fun TasksScreen(
                 Box {
                     IconButton(
                         onClick = { sortMenuExpanded = true },
-                        modifier = Modifier.testTag("sort_tasks_button")
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(glass.surfaceChipUnselected)
+                            .border(1.dp, glass.borderMid, CircleShape)
+                            .testTag("sort_tasks_button")
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Sort,
-                            contentDescription = stringResource(R.string.tasks_sort_label)
+                            contentDescription = stringResource(R.string.tasks_sort_label),
+                            tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     DropdownMenu(
                         expanded = sortMenuExpanded,
-                        onDismissRequest = { sortMenuExpanded = false }
+                        onDismissRequest = { sortMenuExpanded = false },
+                        containerColor = glass.surfaceDialogTop,
+                        shape = RoundedCornerShape(20.dp),
+                        border = BorderStroke(1.dp, glass.borderMid)
                     ) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.tasks_sort_due)) },
@@ -179,7 +211,7 @@ fun TasksScreen(
                             },
                             trailingIcon = {
                                 if (filter.sortOption == TaskSortOption.DUE_DATE) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null)
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         )
@@ -191,7 +223,7 @@ fun TasksScreen(
                             },
                             trailingIcon = {
                                 if (filter.sortOption == TaskSortOption.PRIORITY) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null)
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         )
@@ -203,7 +235,7 @@ fun TasksScreen(
                             },
                             trailingIcon = {
                                 if (filter.sortOption == TaskSortOption.CREATED_DATE) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null)
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 }
                             }
                         )
@@ -212,7 +244,7 @@ fun TasksScreen(
             }
         }
 
-        // Search Bar
+        // Translucent Liquid Glass Search Field
         OutlinedTextField(
             value = filter.searchQuery,
             onValueChange = onSearchChange,
@@ -226,7 +258,8 @@ fun TasksScreen(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = liquidGlassTextFieldColors(),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 18.dp)
@@ -235,63 +268,81 @@ fun TasksScreen(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Completion & Date Filters
+        // Completion & Date Filter Chips
         LazyRow(
             contentPadding = PaddingValues(horizontal = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item {
+                val sel = filter.completionFilter == CompletionFilter.ALL
                 FilterChip(
-                    selected = filter.completionFilter == CompletionFilter.ALL,
+                    selected = sel,
                     onClick = { onCompletionFilterChange(CompletionFilter.ALL) },
-                    label = { Text(stringResource(R.string.tasks_filter_all)) }
+                    label = { Text(stringResource(R.string.tasks_filter_all)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             item {
+                val sel = filter.completionFilter == CompletionFilter.PENDING
                 FilterChip(
-                    selected = filter.completionFilter == CompletionFilter.PENDING,
+                    selected = sel,
                     onClick = { onCompletionFilterChange(CompletionFilter.PENDING) },
-                    label = { Text(stringResource(R.string.tasks_filter_pending)) }
+                    label = { Text(stringResource(R.string.tasks_filter_pending)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             item {
+                val sel = filter.completionFilter == CompletionFilter.COMPLETED
                 FilterChip(
-                    selected = filter.completionFilter == CompletionFilter.COMPLETED,
+                    selected = sel,
                     onClick = { onCompletionFilterChange(CompletionFilter.COMPLETED) },
-                    label = { Text(stringResource(R.string.tasks_filter_completed)) }
+                    label = { Text(stringResource(R.string.tasks_filter_completed)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             item {
+                val sel = filter.dateScope == DateFilterScope.TODAY
                 FilterChip(
-                    selected = filter.dateScope == DateFilterScope.TODAY,
+                    selected = sel,
                     onClick = {
                         onDateScopeChange(
-                            if (filter.dateScope == DateFilterScope.TODAY) DateFilterScope.ALL else DateFilterScope.TODAY
+                            if (sel) DateFilterScope.ALL else DateFilterScope.TODAY
                         )
                     },
-                    label = { Text(stringResource(R.string.tasks_date_today)) }
+                    label = { Text(stringResource(R.string.tasks_date_today)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             item {
+                val sel = filter.dateScope == DateFilterScope.UPCOMING
                 FilterChip(
-                    selected = filter.dateScope == DateFilterScope.UPCOMING,
+                    selected = sel,
                     onClick = {
                         onDateScopeChange(
-                            if (filter.dateScope == DateFilterScope.UPCOMING) DateFilterScope.ALL else DateFilterScope.UPCOMING
+                            if (sel) DateFilterScope.ALL else DateFilterScope.UPCOMING
                         )
                     },
-                    label = { Text(stringResource(R.string.tasks_date_upcoming)) }
+                    label = { Text(stringResource(R.string.tasks_date_upcoming)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             item {
+                val sel = filter.dateScope == DateFilterScope.OVERDUE
                 FilterChip(
-                    selected = filter.dateScope == DateFilterScope.OVERDUE,
+                    selected = sel,
                     onClick = {
                         onDateScopeChange(
-                            if (filter.dateScope == DateFilterScope.OVERDUE) DateFilterScope.ALL else DateFilterScope.OVERDUE
+                            if (sel) DateFilterScope.ALL else DateFilterScope.OVERDUE
                         )
                     },
-                    label = { Text(stringResource(R.string.tasks_date_overdue)) }
+                    label = { Text(stringResource(R.string.tasks_date_overdue)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
         }
@@ -307,21 +358,23 @@ fun TasksScreen(
                     TaskPriority.MEDIUM -> stringResource(R.string.priority_medium)
                     TaskPriority.LOW -> stringResource(R.string.priority_low)
                 }
+                val sel = filter.priority == priority
                 FilterChip(
-                    selected = filter.priority == priority,
-                    onClick = {
-                        onPriorityFilterChange(if (filter.priority == priority) null else priority)
-                    },
-                    label = { Text(pLabel) }
+                    selected = sel,
+                    onClick = { onPriorityFilterChange(if (sel) null else priority) },
+                    label = { Text(pLabel) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             items(state.categories, key = { "cat_filter_${it.id}" }) { cat ->
+                val sel = filter.categoryId == cat.id
                 FilterChip(
-                    selected = filter.categoryId == cat.id,
-                    onClick = {
-                        onCategoryFilterChange(if (filter.categoryId == cat.id) null else cat.id)
-                    },
-                    label = { Text(cat.resolveDisplayName(context)) }
+                    selected = sel,
+                    onClick = { onCategoryFilterChange(if (sel) null else cat.id) },
+                    label = { Text(cat.resolveDisplayName(context)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(sel)
                 )
             }
             if (hasActiveFilter) {
@@ -339,7 +392,12 @@ fun TasksScreen(
 
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 6.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(
+                start = 18.dp,
+                end = 18.dp,
+                top = 6.dp,
+                bottom = 112.dp + navBottom
+            ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (state.filteredTasks.isEmpty()) {
@@ -369,9 +427,8 @@ fun TasksScreen(
     }
 
     pendingDeleteTask?.let { taskToDelete ->
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { pendingDeleteTask = null },
-            shape = RoundedCornerShape(26.dp),
             title = { Text(stringResource(R.string.editor_delete_confirm_title)) },
             text = { Text(stringResource(R.string.editor_delete_confirm_body, taskToDelete.title)) },
             confirmButton = {
@@ -380,6 +437,7 @@ fun TasksScreen(
                         onDeleteTask(taskToDelete.id)
                         pendingDeleteTask = null
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.action_delete))
@@ -408,6 +466,7 @@ fun TaskEditorSheet(
     onDelete: ((Long) -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val glass = LocalLiquidGlassTokens.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var title by remember(existingTask) { mutableStateOf(existingTask?.title.orEmpty()) }
@@ -435,16 +494,29 @@ fun TaskEditorSheet(
     var repeatEndEpochDay by remember(existingTask) { mutableStateOf(existingTask?.repeatEndEpochDay) }
     var validationErrorRes by remember { mutableStateOf<Int?>(null) }
 
-    // Picker states
-    var activeDatePicker by remember { mutableStateOf<String?>(null) } // "start", "due", "repeatEnd"
-    var activeTimePicker by remember { mutableStateOf<String?>(null) } // "start", "reminder"
+    var activeDatePicker by remember { mutableStateOf<String?>(null) }
+    var activeTimePicker by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        containerColor = glass.surfaceSheetTop,
+        scrimColor = glass.modalScrim,
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .padding(vertical = 12.dp)
+                    .width(44.dp)
+                    .height(5.dp)
+                    .clip(CircleShape)
+                    .background(glass.borderTopStart.copy(alpha = if (glass.isDark) 0.35f else 0.75f))
+            )
+        }
     ) {
+        ApplyNativeWindowBlur(blurRadiusPx = 30)
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -463,7 +535,8 @@ fun TaskEditorSheet(
                         if (existingTask == null) R.string.editor_create_title else R.string.editor_edit_title
                     ),
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 if (existingTask != null && onDelete != null) {
                     IconButton(onClick = { showDeleteConfirm = true }) {
@@ -477,9 +550,11 @@ fun TaskEditorSheet(
             }
 
             if (validationErrorRes != null) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                LiquidGlassSurface(
+                    shape = RoundedCornerShape(16.dp),
+                    accentBorderColor = MaterialTheme.colorScheme.error,
+                    tintOverlay = MaterialTheme.colorScheme.error.copy(alpha = 0.12f),
+                    shadowElevation = 2.dp
                 ) {
                     Text(
                         text = stringResource(validationErrorRes!!),
@@ -501,7 +576,8 @@ fun TaskEditorSheet(
                 label = { Text(stringResource(R.string.editor_field_title)) },
                 placeholder = { Text(stringResource(R.string.editor_field_title_placeholder)) },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = liquidGlassTextFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("task_title_input")
@@ -514,7 +590,8 @@ fun TaskEditorSheet(
                 placeholder = { Text(stringResource(R.string.editor_field_description_placeholder)) },
                 minLines = 2,
                 maxLines = 4,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = liquidGlassTextFieldColors(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("task_description_input")
@@ -574,9 +651,9 @@ fun TaskEditorSheet(
             }
 
             // Reminder Toggle Row
-            Surface(
+            LiquidGlassSurface(
                 shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerLow
+                shadowElevation = 3.dp
             ) {
                 Row(
                     modifier = Modifier
@@ -594,7 +671,8 @@ fun TaskEditorSheet(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = stringResource(R.string.editor_field_reminder),
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                     Switch(
@@ -614,7 +692,8 @@ fun TaskEditorSheet(
             // Priority
             Text(
                 text = stringResource(R.string.editor_field_priority),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -625,10 +704,13 @@ fun TaskEditorSheet(
                     TaskPriority.MEDIUM to R.string.priority_medium,
                     TaskPriority.HIGH to R.string.priority_high
                 ).forEach { (priority, labelRes) ->
+                    val sel = selectedPriority == priority
                     FilterChip(
-                        selected = selectedPriority == priority,
+                        selected = sel,
                         onClick = { selectedPriority = priority },
                         label = { Text(stringResource(labelRes)) },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(sel),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -637,7 +719,8 @@ fun TaskEditorSheet(
             // Category Selector
             Text(
                 text = stringResource(R.string.editor_field_category),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Row(
                 modifier = Modifier
@@ -646,8 +729,9 @@ fun TaskEditorSheet(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 categories.forEach { cat ->
+                    val sel = selectedCategoryId == cat.id
                     FilterChip(
-                        selected = selectedCategoryId == cat.id,
+                        selected = sel,
                         onClick = { selectedCategoryId = cat.id },
                         leadingIcon = {
                             Icon(
@@ -657,7 +741,9 @@ fun TaskEditorSheet(
                                 modifier = Modifier.size(16.dp)
                             )
                         },
-                        label = { Text(cat.resolveDisplayName(context)) }
+                        label = { Text(cat.resolveDisplayName(context)) },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(sel)
                     )
                 }
             }
@@ -665,7 +751,8 @@ fun TaskEditorSheet(
             // Recurrence
             Text(
                 text = stringResource(R.string.editor_field_recurrence),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -677,8 +764,9 @@ fun TaskEditorSheet(
                     RecurrenceType.WEEKLY to R.string.recurrence_weekly,
                     RecurrenceType.MONTHLY to R.string.recurrence_monthly
                 ).forEach { (rec, labelRes) ->
+                    val sel = recurrenceType == rec
                     FilterChip(
-                        selected = recurrenceType == rec,
+                        selected = sel,
                         onClick = {
                             recurrenceType = rec
                             if (rec == RecurrenceType.NONE) repeatEndEpochDay = null
@@ -686,7 +774,9 @@ fun TaskEditorSheet(
                         leadingIcon = if (rec != RecurrenceType.NONE) {
                             { Icon(Icons.Rounded.Repeat, contentDescription = null, modifier = Modifier.size(16.dp)) }
                         } else null,
-                        label = { Text(stringResource(labelRes)) }
+                        label = { Text(stringResource(labelRes)) },
+                        colors = liquidGlassFilterChipColors(),
+                        border = liquidGlassFilterChipBorder(sel)
                     )
                 }
             }
@@ -708,7 +798,8 @@ fun TaskEditorSheet(
             // Custom Accent Color
             Text(
                 text = stringResource(R.string.editor_field_color),
-                style = MaterialTheme.typography.titleSmall
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Row(
                 modifier = Modifier
@@ -717,10 +808,13 @@ fun TaskEditorSheet(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val defaultSel = customColorHex == null
                 FilterChip(
-                    selected = customColorHex == null,
+                    selected = defaultSel,
                     onClick = { customColorHex = null },
-                    label = { Text(stringResource(R.string.editor_color_default)) }
+                    label = { Text(stringResource(R.string.editor_color_default)) },
+                    colors = liquidGlassFilterChipColors(),
+                    border = liquidGlassFilterChipBorder(defaultSel)
                 )
                 PlantiColorPalette.swatches.forEach { hex ->
                     val swatchColor = parseHexColorOrDefault(hex)
@@ -731,8 +825,8 @@ fun TaskEditorSheet(
                             .clip(CircleShape)
                             .background(swatchColor)
                             .border(
-                                width = if (isSelected) 3.dp else 0.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                width = if (isSelected) 2.5.dp else 1.dp,
+                                color = if (isSelected) Color.White else Color.White.copy(alpha = 0.35f),
                                 shape = CircleShape
                             )
                             .clickable { customColorHex = hex },
@@ -758,7 +852,8 @@ fun TaskEditorSheet(
                 placeholder = { Text(stringResource(R.string.editor_field_notes_placeholder)) },
                 minLines = 2,
                 maxLines = 5,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = liquidGlassTextFieldColors(),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -770,6 +865,10 @@ fun TaskEditorSheet(
             ) {
                 OutlinedButton(
                     onClick = onDismiss,
+                    border = BorderStroke(1.dp, glass.borderMid),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = glass.surfaceChipUnselected
+                    ),
                     modifier = Modifier
                         .weight(1f)
                         .height(52.dp),
@@ -885,9 +984,8 @@ fun TaskEditorSheet(
     }
 
     if (showDeleteConfirm && existingTask != null && onDelete != null) {
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showDeleteConfirm = false },
-            shape = RoundedCornerShape(26.dp),
             title = { Text(stringResource(R.string.editor_delete_confirm_title)) },
             text = { Text(stringResource(R.string.editor_delete_confirm_body, existingTask.title)) },
             confirmButton = {
@@ -897,6 +995,7 @@ fun TaskEditorSheet(
                         showDeleteConfirm = false
                         onDismiss()
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.action_delete))
@@ -915,21 +1014,21 @@ fun TaskEditorSheet(
 private fun PickerTile(
     label: String,
     value: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     onClick: () -> Unit,
     onClear: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+    LiquidGlassInteractiveCard(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(18.dp),
+        shadowElevation = 3.dp
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
@@ -949,6 +1048,7 @@ private fun PickerTile(
                     text = value,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1
                 )
             }
@@ -974,13 +1074,13 @@ fun CategoryManagerDialog(
     onDeleteCategory: (Long) -> Unit
 ) {
     val context = LocalContext.current
+    val glass = LocalLiquidGlassTokens.current
     var editingCategory by remember { mutableStateOf<CategoryEntity?>(null) }
     var showCreateForm by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<CategoryEntity?>(null) }
 
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(28.dp),
         title = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -992,7 +1092,11 @@ fun CategoryManagerDialog(
                     editingCategory = null
                     showCreateForm = true
                 }) {
-                    Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.categories_add))
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.categories_add),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         },
@@ -1005,58 +1109,59 @@ fun CategoryManagerDialog(
             ) {
                 categories.forEach { cat ->
                     val catColor = parseHexColorOrDefault(cat.colorHex)
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerLow
+                    val rowShape = RoundedCornerShape(16.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(rowShape)
+                            .background(glass.surfaceSubtle)
+                            .border(0.9.dp, glass.borderMid, rowShape)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(catColor.copy(alpha = 0.20f))
+                                .border(0.8.dp, catColor.copy(alpha = 0.4f), CircleShape),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .background(catColor.copy(alpha = 0.18f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = CategoryIconCatalog.iconFor(cat.iconKey),
-                                    contentDescription = null,
-                                    tint = catColor,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column(modifier = Modifier.weight(1f)) {
+                            Icon(
+                                imageVector = CategoryIconCatalog.iconFor(cat.iconKey),
+                                contentDescription = null,
+                                tint = catColor,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = cat.resolveDisplayName(context),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            if (cat.isBuiltIn) {
                                 Text(
-                                    text = cat.resolveDisplayName(context),
-                                    style = MaterialTheme.typography.titleSmall
+                                    text = stringResource(R.string.categories_built_in_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                if (cat.isBuiltIn) {
-                                    Text(
-                                        text = stringResource(R.string.categories_built_in_badge),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
                             }
-                            IconButton(onClick = {
-                                editingCategory = cat
-                                showCreateForm = true
-                            }) {
-                                Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
-                            }
-                            if (cat.id != CategoryEntity.GENERAL_ID) {
-                                IconButton(onClick = { pendingDelete = cat }) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.DeleteOutline,
-                                        contentDescription = stringResource(R.string.action_delete),
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                }
+                        }
+                        IconButton(onClick = {
+                            editingCategory = cat
+                            showCreateForm = true
+                        }) {
+                            Icon(Icons.Rounded.Edit, contentDescription = stringResource(R.string.action_edit))
+                        }
+                        if (cat.id != CategoryEntity.GENERAL_ID) {
+                            IconButton(onClick = { pendingDelete = cat }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.DeleteOutline,
+                                    contentDescription = stringResource(R.string.action_delete),
+                                    tint = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
@@ -1093,9 +1198,8 @@ fun CategoryManagerDialog(
     }
 
     pendingDelete?.let { cat ->
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { pendingDelete = null },
-            shape = RoundedCornerShape(26.dp),
             title = { Text(stringResource(R.string.categories_delete_title)) },
             text = {
                 Text(stringResource(R.string.categories_delete_body, cat.resolveDisplayName(context)))
@@ -1106,6 +1210,7 @@ fun CategoryManagerDialog(
                         onDeleteCategory(cat.id)
                         pendingDelete = null
                     },
+                    shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) {
                     Text(stringResource(R.string.action_delete))
@@ -1128,6 +1233,7 @@ private fun CategoryEditDialog(
     onSave: (name: String, colorHex: String, iconKey: String) -> Unit
 ) {
     val context = LocalContext.current
+    val glass = LocalLiquidGlassTokens.current
     var name by remember(existing) {
         mutableStateOf(existing?.resolveDisplayName(context).orEmpty())
     }
@@ -1139,9 +1245,8 @@ private fun CategoryEditDialog(
     }
     var showError by remember { mutableStateOf(false) }
 
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(26.dp),
         title = {
             Text(
                 stringResource(
@@ -1163,11 +1268,16 @@ private fun CategoryEditDialog(
                         { Text(stringResource(R.string.categories_error_empty_name)) }
                     } else null,
                     singleLine = true,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = liquidGlassTextFieldColors(),
                     modifier = Modifier.fillMaxWidth()
                 )
-                HorizontalDivider()
-                Text(stringResource(R.string.categories_color_label), style = MaterialTheme.typography.labelLarge)
+                LiquidGlassDivider()
+                Text(
+                    text = stringResource(R.string.categories_color_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1180,8 +1290,8 @@ private fun CategoryEditDialog(
                                 .clip(CircleShape)
                                 .background(parseHexColorOrDefault(hex))
                                 .border(
-                                    width = if (selected) 3.dp else 0.dp,
-                                    color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                    width = if (selected) 2.5.dp else 1.dp,
+                                    color = if (selected) Color.White else Color.White.copy(alpha = 0.35f),
                                     shape = CircleShape
                                 )
                                 .clickable { colorHex = hex },
@@ -1193,20 +1303,33 @@ private fun CategoryEditDialog(
                         }
                     }
                 }
-                Text(stringResource(R.string.categories_icon_label), style = MaterialTheme.typography.labelLarge)
+                Text(
+                    text = stringResource(R.string.categories_icon_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     CategoryIconCatalog.options.forEach { (key, icon) ->
                         val selected = key == iconKey
+                        val iconShape = RoundedCornerShape(12.dp)
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(iconShape)
                                 .background(
-                                    if (selected) MaterialTheme.colorScheme.primaryContainer
-                                    else MaterialTheme.colorScheme.surfaceContainer
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.primary.copy(alpha = if (glass.isDark) 0.28f else 0.18f)
+                                    } else {
+                                        glass.surfaceSubtle
+                                    }
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.65f) else glass.borderMid,
+                                    shape = iconShape
                                 )
                                 .clickable { iconKey = key },
                             contentAlignment = Alignment.Center
@@ -1230,7 +1353,8 @@ private fun CategoryEditDialog(
                     } else {
                         onSave(trimmed, colorHex, iconKey)
                     }
-                }
+                },
+                shape = RoundedCornerShape(14.dp)
             ) {
                 Text(stringResource(R.string.action_save))
             }
@@ -1247,23 +1371,25 @@ private fun CategoryEditDialog(
 @Composable
 private fun TasksScreenPreview() {
     PlantiTheme(themeMode = AppThemeMode.LIGHT, language = AppLanguage.ENGLISH) {
-        TasksScreen(
-            state = PlantiUiState(
-                isLoading = false,
-                categories = CategoryEntity.builtInDefaults()
-            ),
-            onSearchChange = {},
-            onCategoryFilterChange = {},
-            onPriorityFilterChange = {},
-            onCompletionFilterChange = {},
-            onDateScopeChange = {},
-            onSortChange = {},
-            onResetFilters = {},
-            onAddTask = {},
-            onEditTask = {},
-            onToggleComplete = {},
-            onDeleteTask = {},
-            onManageCategories = {}
-        )
+        PlantiAmbientGlassBackground {
+            TasksScreen(
+                state = PlantiUiState(
+                    isLoading = false,
+                    categories = CategoryEntity.builtInDefaults()
+                ),
+                onSearchChange = {},
+                onCategoryFilterChange = {},
+                onPriorityFilterChange = {},
+                onCompletionFilterChange = {},
+                onDateScopeChange = {},
+                onSortChange = {},
+                onResetFilters = {},
+                onAddTask = {},
+                onEditTask = {},
+                onToggleComplete = {},
+                onDeleteTask = {},
+                onManageCategories = {}
+            )
+        }
     }
 }
