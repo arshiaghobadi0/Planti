@@ -8,11 +8,13 @@
 -keep class * extends androidx.room.RoomDatabase
 -dontwarn androidx.room.paging.**
 
-# App Widget provider, BroadcastReceivers, and WorkManager Worker
+# App Widget provider, BroadcastReceivers, and WorkManager Workers
 -keep class com.arshiaexplains.planti.widget.PlantiWidgetProvider { *; }
 -keep class com.arshiaexplains.planti.reminder.ReminderReceiver { *; }
 -keep class com.arshiaexplains.planti.reminder.BootAndTimeChangeReceiver { *; }
 -keep class com.arshiaexplains.planti.reminder.PlantiMaintenanceWorker { *; }
+-keep class com.arshiaexplains.planti.reminder.ReminderFallbackWorker { *; }
+-keep class com.arshiaexplains.planti.reminder.PlantiNotificationPublisher { *; }
 
 # Keep enum names used by Room TypeConverters and local JSON backups
 -keepclassmembers enum com.arshiaexplains.planti.data.local.entity.** {

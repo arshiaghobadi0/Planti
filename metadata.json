@@ -1,6 +1,6 @@
 {
   "name": "Planti",
-  "description": "Offline daily task management app with Material 3 Expressive design, Persian (Jalali/RTL) and English (Gregorian/LTR) support, reminders, biometric lock, home widget, and local SAF backup.",
+  "description": "Offline daily task management app with Liquid Glass Material 3 design, Persian (Jalali/RTL) and English (Gregorian/LTR) support, reminders, biometric lock, home widget, and local SAF backup.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
